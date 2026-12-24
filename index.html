@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>BNP Paribas — La banque d'un monde qui change</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html{background:#e6e6e6}
+body{background:#f5f5f5;font-family:'Segoe UI',-apple-system,Arial,sans-serif;max-width:430px;margin:0 auto;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,.14);position:relative}
+input,textarea{font-size:16px!important;font-family:inherit}
+button{font-family:inherit;cursor:pointer}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+.topbar{background:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:sticky;top:0;z-index:100}
+.bottombar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #eee;display:flex;z-index:200}
+.tab-btn{flex:1;background:none;border:none;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab-lbl{font-size:9px;color:#aaa}
+.tab-lbl.act{color:#00915A;font-weight:700}
+.op-row{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #f0f0f0;gap:10px}
+.op-row:last-child{border-bottom:none}
+.op-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.inner-tab{flex:1;text-align:center;padding:13px 0;font-weight:500;color:#999;font-size:12px;border-bottom:2.5px solid transparent;cursor:pointer}
+.inner-tab.act{font-weight:700;color:#00915A;border-bottom-color:#00915A}
+.benef-item{background:#fff;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08);flex-shrink:0}
+.benef-item.sel{box-shadow:0 0 0 2px #00915A}
+.cta{background:#00915A;color:#fff;border:none;border-radius:4px;padding:13px 20px;font-weight:700;font-size:14px}
+.cta:hover{background:#006B42}
+.cta2{background:#fff;color:#00915A;border:1.5px solid #00915A;border-radius:4px;padding:12px 20px;font-weight:700;font-size:14px}
+.lnk{color:#00915A;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.hr{height:1px;background:#e8e8e8;margin:0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var BR='#00915A',BRD='#006B42',BRL='#E8F5EF';
+var IBAN='BE71 0961 2345 6769';
+var BIC='GEBABEBB';
+var NOM='Guiot Maria Letizia';
+var NOMCARTE='GUIOT MARIA LETIZIA';
+var ADRESSE='Genkersteenweg 361, 3500 Hasselt';
+var VILLE='Hasselt, Belgique';
+var GEST='Julien Moreau';
+var EGEST='bnp.paribas.service.client@gmail.com';
+var DOUT='12/03/2019';
+var SK='bnp_guio_v2';
+var VALID_ID='79754664';
+var VALID_CODE='936018';
+var DELAI=48*3600*1000;
+
+function fmt(v){return v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' \u20ac';}
+function dt(){
+  var n=new Date();
+  return{
+    d:n.toLocaleDateString('fr-FR',{timeZone:'Europe/Brussels',day:'2-digit',month:'2-digit',year:'numeric'}),
+    t:n.toLocaleTimeString('fr-FR',{timeZone:'Europe/Brussels',hour:'2-digit',minute:'2-digit'})
+  };
+}
+function loadSt(){
+  try{var r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch(e){}
+  return{solde:2340000,ops:[
+    {id:'o7',ic:'VIR',label:'Virement sortant',sub:'Notaire \u2014 Acquisitions',amt:-45000,plus:false,d:'15/12/2026',st:null},
+    {id:'o6',ic:'VIR',label:'Virement sortant',sub:'Travaux et r\u00e9novation',amt:-120000,plus:false,d:'27/06/2026',st:null},
+    {id:'o5',ic:'VIR',label:'Virement sortant',sub:'Op\u00e9ration bancaire',amt:-80000,plus:false,d:'31/08/2026',st:null},
+    {id:'o4',ic:'VIR',label:'Virement sortant',sub:'Op\u00e9ration bancaire',amt:-50000,plus:false,d:'31/10/2026',st:null},
+    {id:'o3',ic:'VIR',label:'Virement re\u00e7u',sub:'Marie L.',amt:285000,plus:true,d:'31/07/2026',st:null},
+    {id:'o2',ic:'VIR',label:'Virement re\u00e7u',sub:'Vente immobili\u00e8re',amt:850000,plus:true,d:'30/11/2026',st:null},
+    {id:'o1',ic:'VIR',label:'Virement re\u00e7u',sub:'Notaire \u2014 Succession',amt:1500000,plus:true,d:'10/06/2026',st:null},
+    {id:'o0',ic:'VIR',label:'Virement \u00e9mis',sub:'EDF',amt:-89.50,plus:false,d:'15/04/2026',st:null},
+  ]};
+}
+var S=loadSt();
+if(!S.ops)S.ops=[];
+function saveSt(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+var page='landing',tab='accueil',vtab='virement';
+var showCode=false,loginErr='',loginLoad=false,lid='',lcode='';
+var virBenef='',virIban='',virBic='',virEmail='',virMontant='',virMotif='',virSel=-1;
+var notifs=[];
+var assurOpen=-1;
+
+/* ---- Cycle de vie des virements ---- */
+function reste(due){
+  var ms=due-Date.now();
+  if(ms<=0)return '0 min';
+  var h=Math.floor(ms/3600000), mn=Math.floor((ms%3600000)/60000);
+  if(h>=1)return h+' h';
+  return mn+' min';
+}
+function checkOps(){
+  var now=Date.now(), ch=false;
+  S.ops.forEach(function(o){
+    if(o.st==='en_cours'&&o.due&&now>=o.due){o.st=o.fin||'bloque';ch=true;}
+  });
+  if(ch)saveSt();
+  return ch;
+}
+function simuler48(){
+  var n=0;
+  S.ops.forEach(function(o){
+    if(o.st==='en_cours'){o.st=o.fin||'bloque';o.due=Date.now();n++;}
+  });
+  saveSt();render();
+  if(n)toast(n+' virement(s) pass\u00e9(s) en statut final','ok');
+  else toast('Aucun virement en cours','');
+}
+
+function render(){checkOps();document.getElementById('root').innerHTML=page==='login'?rLogin():(page==='landing'?rLanding():rApp());bindEv();}
+function goLogin(){page='login';loginErr='';showCode=false;render();window.scrollTo(0,0);}
+function goSite(){page='landing';render();window.scrollTo(0,0);}
+
+function ic(p){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none">'+p+'</svg>';}
+
+/* ================= ENVOI AUTOMATIQUE D'EMAILS (EmailJS) ================= */
+var EJ_CFG_KEY='bnp_ej_cfg', EJ_Q_KEY='bnp_mailq', EJ_SDK='https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+var EJ_DEF={s:'service_t53khsf',t:'template_63pz86i',p:'qf8lAlMp8c8BewVwk'};
+var mailBusy=false, ejLoading=false;
+
+function ejCfg(){
+  var c=null;
+  try{c=JSON.parse(localStorage.getItem(EJ_CFG_KEY));}catch(e){}
+  if(!c||!c.s||!c.t||!c.p)return{s:EJ_DEF.s,t:EJ_DEF.t,p:EJ_DEF.p};
+  return c;
+}
+function ejSaveCfg(c){try{localStorage.setItem(EJ_CFG_KEY,JSON.stringify(c));}catch(e){}}
+function ejResetCfg(){try{localStorage.removeItem(EJ_CFG_KEY);}catch(e){}}
+function ejConfigured(){var c=ejCfg();return !!(c.s&&c.t&&c.p);}
+function mailQ(){try{return JSON.parse(localStorage.getItem(EJ_Q_KEY))||[];}catch(e){return[];}}
+function mailQSave(q){try{localStorage.setItem(EJ_Q_KEY,JSON.stringify(q));}catch(e){}}
+
+function ejLoadSdk(cb){
+  if(window.emailjs)return cb(true);
+  if(ejLoading)return setTimeout(function(){ejLoadSdk(cb);},250);
+  ejLoading=true;
+  var s=document.createElement('script');
+  s.src=EJ_SDK;
+  s.onload=function(){ejLoading=false;cb(true);};
+  s.onerror=function(){ejLoading=false;cb(false);};
+  document.head.appendChild(s);
+}
+
+function toast(msg,kind){
+  var t=document.createElement('div');
+  var bg=kind==='ok'?'#0B1F17':(kind==='err'?'#7A2A1E':'#3A3A3A');
+  var mark=kind==='ok'?'\u2713 ':((kind==='err')?'! ':'\u2026 ');
+  t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:74px;z-index:10001;max-width:380px;width:calc(100% - 32px);background:'+bg+';color:#fff;border-radius:12px;padding:12px 14px;font-size:12.5px;font-weight:600;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.32);transition:opacity .3s;opacity:1';
+  t.textContent=mark+msg;
+  document.body.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';setTimeout(function(){t.remove();},340);},3400);
+}
+
+function buildMail(p){
+  var d=dt();
+  var ref='VIR-'+Date.now().toString().slice(-8);
+  var body=
+'Bonjour '+p.benef+',\n\n'+
+'Nous vous informons qu\u2019un virement a \u00e9t\u00e9 \u00e9mis en votre faveur.\n\n'+
+'Montant : '+fmt(p.montant)+'\n'+
+'Motif : '+(p.motif||'Non pr\u00e9cis\u00e9')+'\n'+
+'R\u00e9f\u00e9rence : '+ref+'\n'+
+'Date : '+d.d+' \u00e0 '+d.t+' (heure de Bruxelles)\n\n'+
+'\u00c9metteur :\n'+
+NOM+'\n'+
+'IBAN : '+IBAN+'\n'+
+'BIC : '+BIC+'\n'+
+'Banque : BNP Paribas Fortis\n\n'+
+'Ce message est adress\u00e9 automatiquement, merci de ne pas y r\u00e9pondre.\n\n'+
+'BNP Paribas Fortis \u2014 Montagne du Parc 3, 1000 Bruxelles \u2014 Belgique';
+  return{
+    to_email:p.email,
+    to_name:p.benef,
+    subject:'BNP Paribas \u2014 Virement de '+fmt(p.montant)+' en votre faveur',
+    message:body,
+    montant:fmt(p.montant),
+    motif:p.motif||'Non pr\u00e9cis\u00e9',
+    reference:ref,
+    date:d.d+' \u00e0 '+d.t,
+    titulaire:NOM,
+    iban:IBAN,
+    bic:BIC,
+    banque:'BNP Paribas Fortis'
+  };
+}
+
+function enqueueMail(p){
+  var q=mailQ();
+  q.push({id:'m'+Date.now()+Math.floor(Math.random()*900),p:buildMail(p),tries:0});
+  mailQSave(q);
+  processMailQueue();
+}
+
+function processMailQueue(){
+  if(mailBusy)return;
+  var q=mailQ();
+  if(!q.length)return;
+  var c=ejCfg();
+  if(!c.s||!c.t||!c.p)return;
+  mailBusy=true;
+  var item=q[0];
+  ejLoadSdk(function(ok){
+    if(!ok){mailBusy=false;toast('SDK EmailJS indisponible \u2014 email en attente','err');return;}
+    try{emailjs.init({publicKey:c.p});}catch(e){}
+    emailjs.send(c.s,c.t,item.p).then(function(){
+      mailQSave(mailQ().filter(function(x){return x.id!==item.id;}));
+      mailBusy=false;
+      toast('Email de confirmation envoy\u00e9 \u00e0 '+item.p.to_email,'ok');
+      setTimeout(processMailQueue,300);
+    }).catch(function(){
+      var qq=mailQ(), idx=-1;
+      for(var j=0;j<qq.length;j++){if(qq[j].id===item.id)idx=j;}
+      if(idx>-1)qq[idx].tries=(qq[idx].tries||0)+1;
+      mailQSave(qq);
+      mailBusy=false;
+      var tries=idx>-1?qq[idx].tries:3;
+      if(tries<3){setTimeout(processMailQueue,4000);}
+      else{toast('Envoi de l\u2019email \u00e0 '+item.p.to_email+' impossible','err');}
+    });
+  });
+}
+
+function showMailCfg(){
+  var c=ejCfg();
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:10000;display:flex;flex-direction:column;justify-content:flex-end;align-items:center';
+  d.innerHTML='<div style="background:#fff;width:100%;max-width:430px;border-radius:22px 22px 0 0;overflow:hidden;max-height:92vh;overflow-y:auto">'+
+    '<div style="background:#00915A;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;gap:10px">'+
+      '<div style="color:#fff;font-weight:800;font-size:14px">Envoi automatique d\u2019emails</div>'+
+      '<button id="mcx" style="background:rgba(255,255,255,.2);border:none;border-radius:50%;width:30px;height:30px;color:#fff;font-size:20px;line-height:1;flex-shrink:0">&#215;</button>'+
+    '</div>'+
+    '<div style="padding:16px 18px 26px">'+
+      '<div style="font-size:12px;color:#666;line-height:1.65;margin-bottom:14px">Chaque virement d\u00e9clenche, en arri\u00e8re-plan, un email de confirmation au b\u00e9n\u00e9ficiaire. La configuration ci-dessous est d\u00e9j\u00e0 renseign\u00e9e et active.</div>'+
+      '<div style="font-size:11px;font-weight:700;color:#888;margin-bottom:5px">Service ID</div>'+
+      '<input id="mcs" value="'+(c.s||'')+'" placeholder="service_xxxxxxx" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fafafa;outline:none;margin-bottom:12px" type="text" autocomplete="off"/>'+
+      '<div style="font-size:11px;font-weight:700;color:#888;margin-bottom:5px">Template ID</div>'+
+      '<input id="mct" value="'+(c.t||'')+'" placeholder="template_xxxxxxx" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fafafa;outline:none;margin-bottom:12px" type="text" autocomplete="off"/>'+
+      '<div style="font-size:11px;font-weight:700;color:#888;margin-bottom:5px">Cl\u00e9 publique</div>'+
+      '<input id="mcp" value="'+(c.p||'')+'" placeholder="Cl\u00e9 publique EmailJS" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fafafa;outline:none;margin-bottom:14px" type="text" autocomplete="off"/>'+
+      '<div style="background:#E8F5EF;border:1px solid #9AD5BC;border-radius:10px;padding:10px 12px;font-size:11px;color:#006B42;line-height:1.6;margin-bottom:14px">Dans votre mod\u00e8le EmailJS, placez <b>{{to_email}}</b> dans le champ destinataire, puis <b>{{subject}}</b> et <b>{{message}}</b> dans l\u2019objet et le corps.</div>'+
+      '<div style="font-size:11px;font-weight:700;color:#888;margin-bottom:5px">Email de test</div>'+
+      '<input id="mce" value="'+EGEST+'" placeholder="adresse@test.com" style="width:100%;padding:12px 14px;border:1.5px solid #ddd;border-radius:10px;background:#fafafa;outline:none;margin-bottom:14px" type="email" autocomplete="off"/>'+
+      '<div id="mcmsg" style="display:none;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:12px"></div>'+
+      '<button id="mcsave" style="width:100%;background:#00915A;color:#fff;border:none;border-radius:12px;padding:14px 0;font-weight:800;font-size:14px;margin-bottom:8px">Enregistrer</button>'+
+      '<button id="mctest" style="width:100%;background:#fff;color:#00915A;border:1.5px solid #00915A;border-radius:12px;padding:13px 0;font-weight:700;font-size:14px;margin-bottom:8px">Envoyer un email de test</button>'+
+      '<button id="mcreset" style="width:100%;background:#fff;color:#777;border:1.5px solid #ddd;border-radius:12px;padding:12px 0;font-weight:600;font-size:13px">Revenir aux identifiants par d\u00e9faut</button>'+
+      '<div id="mcq" style="font-size:11px;color:#999;margin-top:14px;text-align:center"></div>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(d);
+  var msg=document.getElementById('mcmsg');
+  function showMsg(txt,ok){
+    msg.textContent=txt;
+    msg.style.display='block';
+    msg.style.background=ok?'#E8F5EF':'#FBEDEA';
+    msg.style.border='1px solid '+(ok?'#9AD5BC':'#F0CFCA');
+    msg.style.color=ok?'#006B42':'#C0392B';
+  }
+  function refreshQ(){
+    var n=mailQ().length;
+    document.getElementById('mcq').textContent=n?n+' email(s) en attente d\u2019envoi':'Aucun email en attente';
+  }
+  refreshQ();
+  document.getElementById('mcx').addEventListener('click',function(){d.remove();});
+  d.addEventListener('click',function(e){if(e.target===d)d.remove();});
+  document.getElementById('mcsave').addEventListener('click',function(){
+    var s=document.getElementById('mcs').value.trim();
+    var t=document.getElementById('mct').value.trim();
+    var p=document.getElementById('mcp').value.trim();
+    if(!s||!t||!p){showMsg('Les trois champs sont obligatoires.',false);return;}
+    ejSaveCfg({s:s,t:t,p:p});
+    showMsg('Configuration enregistr\u00e9e. Les envois reprennent.',true);
+    setTimeout(processMailQueue,200);
+  });
+  document.getElementById('mcreset').addEventListener('click',function(){
+    ejResetCfg();
+    var d2=ejCfg();
+    document.getElementById('mcs').value=d2.s;
+    document.getElementById('mct').value=d2.t;
+    document.getElementById('mcp').value=d2.p;
+    showMsg('Identifiants par d\u00e9faut restaur\u00e9s.',true);
+  });
+  document.getElementById('mctest').addEventListener('click',function(){
+    var s=document.getElementById('mcs').value.trim();
+    var t=document.getElementById('mct').value.trim();
+    var p=document.getElementById('mcp').value.trim();
+    var to=document.getElementById('mce').value.trim();
+    if(!s||!t||!p){showMsg('Renseignez les trois identifiants.',false);return;}
+    if(!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(to)){showMsg('Adresse de test invalide.',false);return;}
+    ejSaveCfg({s:s,t:t,p:p});
+    showMsg('Envoi du test en cours\u2026',true);
+    ejLoadSdk(function(ok){
+      if(!ok){showMsg('Impossible de charger EmailJS (r\u00e9seau).',false);return;}
+      try{emailjs.init({publicKey:p});}catch(e){}
+      emailjs.send(s,t,{
+        to_email:to,
+        to_name:'Test BNP Paribas',
+        subject:'BNP Paribas \u2014 Email de test',
+        message:'Ceci est un email de test envoy\u00e9 depuis l\u2019application. Si vous le recevez, la configuration EmailJS est op\u00e9rationnelle.',
+        montant:fmt(0),
+        motif:'Test',
+        reference:'TEST',
+        date:dt().d+' \u00e0 '+dt().t,
+        titulaire:NOM,
+        iban:IBAN,
+        bic:BIC,
+        banque:'BNP Paribas Fortis'
+      }).then(function(){showMsg('Email de test envoy\u00e9 \u00e0 '+to+'.',true);refreshQ();})
+      .catch(function(){showMsg('Envoi du test refus\u00e9. V\u00e9rifiez le mod\u00e8le et la cl\u00e9 publique.',false);});
+    });
+  });
+}
+
+/* ---- LOGO BNP PARIBAS : carre vert + etoiles ---- */
+function star(x,y,s,r){
+  return '<path d="M0 -10 C1.6 -3.2 3.2 -1.6 10 0 C3.2 1.6 1.6 3.2 0 10 C-1.6 3.2 -3.2 1.6 -10 0 C-3.2 -1.6 -1.6 -3.2 0 -10 Z" fill="#fff" transform="translate('+x+','+y+') rotate('+r+') scale('+s+')"/>';
+}
+function starsGroup(){return star(64,28,1.18,25)+star(30,46,0.82,-15)+star(26,73,0.56,15)+star(58,77,0.42,45);}
+function starsSvg(s){
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+starsGroup()+'</svg>';
+}
+function sgLogo(s){
+  s=s||40;
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><linearGradient id="bnG'+s+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3FA877"/><stop offset="45%" stop-color="#0E8A56"/><stop offset="100%" stop-color="#0A6B43"/></linearGradient>'+
+    '<radialGradient id="bnL'+s+'" cx="28%" cy="22%" r="80%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="100" height="100" rx="5" fill="url(#bnG'+s+')"/>'+
+    '<rect width="100" height="100" rx="5" fill="url(#bnL'+s+')"/>'+
+    starsGroup()+'</svg>';
+}
+function sgLogoFull(sz){
+  sz=sz||44;
+  return '<svg height="'+sz+'" viewBox="0 0 400 100" xmlns="http://www.w3.org/2000/svg">'+
+    '<defs><linearGradient id="bnGF" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3FA877"/><stop offset="45%" stop-color="#0E8A56"/><stop offset="100%" stop-color="#0A6B43"/></linearGradient>'+
+    '<radialGradient id="bnLF" cx="28%" cy="22%" r="80%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="100" height="100" rx="5" fill="url(#bnGF)"/>'+
+    '<rect width="100" height="100" rx="5" fill="url(#bnLF)"/>'+
+    starsGroup()+
+    '<text x="122" y="64" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="33" fill="#111" letter-spacing="1.6">BNP PARIBAS</text>'+
+    '</svg>';
+}
+
+function spn(){return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="spin"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.4)" stroke-width="3"/><path d="M12 3a9 9 0 019 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';}
+function eyeI(on){return on?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="#aaa" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="#aaa" stroke-width="1.8"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17.94 17.94A10 10 0 0112 20c-7 0-11-8-11-8a18 18 0 015-6" stroke="#aaa" stroke-width="1.8" stroke-linecap="round"/><path d="M9.9 4.24A9 9 0 0112 4c7 0 11 8 11 8a18 18 0 01-2.16 3.19" stroke="#aaa" stroke-width="1.8" stroke-linecap="round"/><line x1="1" y1="1" x2="23" y2="23" stroke="#aaa" stroke-width="1.8" stroke-linecap="round"/></svg>';}
+function svgH(a){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 9.5L12 3l9 6.5V21a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z" fill="'+(a?BR:'none')+'" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8"/><path d="M9 22V12h6v10" stroke="'+(a?'#fff':'#aaa')+'" stroke-width="1.8"/></svg>';}
+function svgC(a){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8"/><line x1="2" y1="10" x2="22" y2="10" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8"/></svg>';}
+function svgV(a){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 9h14M5 9l4-4M5 9l4 4" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 15H5M19 15l-4-4M19 15l-4 4" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+function svgA(a){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3L4 7v6c0 4.5 3.5 8.5 8 10 4.5-1.5 8-5.5 8-10V7L12 3z" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8"/></svg>';}
+function svgM(a){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><line x1="3" y1="6" x2="21" y2="6" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke="'+(a?BR:'#aaa')+'" stroke-width="1.8" stroke-linecap="round"/></svg>';}
+function chevr(){return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="9,6 15,12 9,18" stroke="'+BR+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+function svgChk(){return '<svg width="38" height="38" viewBox="0 0 24 24" fill="none"><polyline points="20,6 9,17 4,12" stroke="'+BR+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+function svgGm(){return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2" stroke="'+BR+'" stroke-width="1.8"/><path d="M2 8l10 7 10-7" stroke="'+BR+'" stroke-width="1.8" stroke-linecap="round"/></svg>';}
+
+/* ================= PAGE PUBLIQUE ================= */
+function cardMock(kind,h){
+  var bg=kind==='infinite'?'linear-gradient(140deg,#0d0d0d,#2b2b2b 55%,#111)':(kind==='premier'?'linear-gradient(140deg,#00402C,#00915A 55%,#00A96A)':'linear-gradient(140deg,#0F2A24,#1D4A3D 55%,#123A30)');
+  var chip=kind==='infinite'?'linear-gradient(135deg,#c8921e,#f5d060 35%,#d4af37 65%,#f5e58e)':'linear-gradient(135deg,#e6e6e6,#ffffff 40%,#cfcfcf)';
+  h=h||74;
+  return '<div style="height:'+h+'px;border-radius:9px;background:'+bg+';padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;overflow:hidden">'+
+    '<div style="position:absolute;right:-14px;top:-14px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.05)"></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+      '<div style="display:flex;align-items:center;gap:5px">'+starsSvg(14)+'<div style="font-size:6px;font-weight:900;letter-spacing:.5px;line-height:1.2">BNP<br>PARIBAS</div></div>'+
+      '<div style="font-size:9px;font-weight:800;font-style:italic;letter-spacing:-.3px;opacity:.85">VISA</div>'+
+    '</div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-end">'+
+      '<div style="width:20px;height:14px;border-radius:2px;background:'+chip+'"></div>'+
+      '<div style="font-size:6px;font-family:monospace;letter-spacing:.5px;opacity:.7">\u2022\u2022\u2022\u2022 6769</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function rLanding(){
+  var nav=['Comptes et cartes','Emprunter, se d\u00e9placer','Assurer et prot\u00e9ger','\u00c9pargner','Investir','Nous contacter','Vous et vos besoins','Ma banque et moi','Nos engagements','S\u00e9curit\u00e9 et conseils'];
+  var cards=[
+    {k:'premier',t:'Visa Premier',tag:'Le plus d\u2019avantages',p:'7,95',b:['Inclus les services de la carte <b>Visa Classic</b>','<b>Cashback et r\u00e9ductions</b> aupr\u00e8s de nos partenaires','<b>Assurance voyage</b> et bagages','Garantie de <b>v\u00e9hicule de location</b>','Garantie <b>neige et montagne</b>']},
+    {k:'classic',t:'Visa Classic',tag:'',p:'4,15',b:['Carte \u00e0 d\u00e9bit <b>imm\u00e9diat ou diff\u00e9r\u00e9</b>','<b>Assistance m\u00e9dicale</b> et remboursement des frais','<b>Assistance</b> aux voyageurs, rapatriement','<b>Assistance juridique</b> \u00e0 l\u2019\u00e9tranger']},
+    {k:'classic',t:'Visa Classic \u00e0 d\u00e9bit imm\u00e9diat',tag:'',p:'2,90',b:['Accessible sans conditions de revenus','Ma\u00eetrise de votre budget en temps r\u00e9el','Retraits sans frais dans le r\u00e9seau BNP Paribas']}
+  ];
+  var tiles=[
+    {t:'Pr\u00e9parer l\u2019avenir de vos enfants',d:'Anticipez leurs besoins et d\u00e9veloppez leur patrimoine financier.'},
+    {t:'Concr\u00e9tisez vos projets immobiliers',d:'Soyez accompagn\u00e9 dans le financement ou la r\u00e9novation de votre logement.'},
+    {t:'Facilitez vos paiements au quotidien',d:'Trouvez la carte qui vous correspond.'},
+    {t:'Fa\u00eetes fructifier votre \u00e9pargne',d:'Acc\u00e9dez \u00e0 toute notre gamme de comptes et de livrets.'},
+    {t:'Financez vos projets',d:'D\u00e9couvrez nos solutions sur-mesure pour les concr\u00e9tiser.'},
+    {t:'Prot\u00e9gez ce qui compte pour vous',d:'Assurez votre logement, votre v\u00e9hicule et votre famille.'}
+  ];
+  return '<div style="background:#fff">'+
+
+  '<div style="background:#0B1F17;color:#fff;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;gap:12px;overflow-x:auto;white-space:nowrap">'+
+    '<div style="display:flex;gap:16px">'+
+      [{l:'Particuliers',a:1},{l:'Banque priv\u00e9e'},{l:'Professionnels'},{l:'Entreprises'}].map(function(x){
+        return '<span data-go style="cursor:pointer;font-weight:'+(x.a?'700':'400')+';color:'+(x.a?'#fff':'rgba(255,255,255,.7)')+';border-bottom:'+(x.a?'2px solid #00915A':'2px solid transparent')+';padding-bottom:5px">'+x.l+'</span>';
+      }).join('')+
+    '</div>'+
+    '<div style="display:flex;gap:12px;align-items:center"><span data-go style="cursor:pointer;color:rgba(255,255,255,.75)">Accessibilit\u00e9</span><span style="color:rgba(255,255,255,.4)">|</span><span style="cursor:pointer;font-weight:700">FR</span><span style="cursor:pointer;color:rgba(255,255,255,.6)">NL</span></div>'+
+  '</div>'+
+
+  '<div style="padding:14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
+    '<div style="display:flex;align-items:center;gap:10px">'+sgLogoFull(26)+
+      '<div style="font-size:9px;color:#777;line-height:1.3;border-left:1px solid #ddd;padding-left:10px">La banque d\u2019un<br>monde qui change</div>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px">'+
+      '<button data-go style="background:#fff;border:1.5px solid #ddd;border-radius:4px;padding:10px 12px;font-weight:700;font-size:12px;color:#1a1a1a">Devenir client</button>'+
+      '<button data-go class="cta" style="font-size:12px;padding:11px 14px">Acc\u00e9der \u00e0 mes comptes</button>'+
+    '</div>'+
+  '</div>'+
+
+  '<div style="display:flex;gap:18px;padding:11px 14px;border-bottom:1px solid #eee;overflow-x:auto;white-space:nowrap;font-size:12px;color:#333;font-weight:600">'+
+    nav.map(function(n){return '<span data-go style="cursor:pointer">'+n+'</span>';}).join('')+
+  '</div>'+
+
+  '<div style="background:#00915A;color:#fff;padding:14px;display:flex;gap:12px;align-items:flex-start">'+
+    '<div style="flex:1">'+
+      '<div style="font-weight:900;font-size:14px;margin-bottom:4px">Nos conseillers vous accompagnent</div>'+
+      '<div style="font-size:12px;line-height:1.55;color:rgba(255,255,255,.9)">Un projet, une question ? Nos experts vous r\u00e9pondent en agence ou en ligne, \u00e0 chaque \u00e9tape de votre vie.</div>'+
+    '</div>'+
+    '<button data-go style="background:#fff;color:#006B42;border:none;border-radius:4px;padding:10px 12px;font-weight:800;font-size:11px;white-space:nowrap">\u00catre rappel\u00e9</button>'+
+  '</div>'+
+
+  '<div style="background:linear-gradient(150deg,#02301F,#006B42 45%,#00915A);color:#fff;padding:26px 16px 30px;position:relative;overflow:hidden">'+
+    '<div style="position:absolute;right:-40px;bottom:-40px;opacity:.12">'+sgLogo(220)+'</div>'+
+    '<div style="position:relative;z-index:2">'+
+      '<div style="font-size:9px;font-weight:800;letter-spacing:1.6px;color:rgba(255,255,255,.65);margin-bottom:10px">BNP PARIBAS &amp; ASSURANCES</div>'+
+      '<div style="font-size:26px;font-weight:900;line-height:1.15;letter-spacing:-.5px;margin-bottom:12px">Jusqu\u2019\u00e0 270 \u20ac d\u2019avantages offerts <sup style="font-size:12px">(1)</sup></div>'+
+      '<div style="font-size:13px;line-height:1.65;color:rgba(255,255,255,.9);max-width:520px;margin-bottom:18px">Pour toute premi\u00e8re ouverture d\u2019un compte BNP Paribas et d\u2019une carte Visa Premier : 80 \u20ac offerts + 1 an de gratuit\u00e9 des services essentiels BNP Paribas.</div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px">'+
+        '<button data-go class="cta">Ouvrir un compte</button>'+
+        '<button data-go style="background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.5);border-radius:4px;padding:12px 18px;font-weight:700;font-size:14px">Suivre mon dossier</button>'+
+      '</div>'+
+      '<div style="max-width:250px">'+cardMock('premier',104)+'</div>'+
+    '</div>'+
+  '</div>'+
+
+  '<div style="display:flex;gap:10px;padding:16px 14px;border-bottom:1px solid #eee;overflow-x:auto">'+
+    ['Banque n\u00b0 1 de la zone euro <sup>(2)</sup>','Label Meilleur Conseil \u00c9pargne 2025 <sup>(3)</sup>','Des conseillers experts en ligne et en agence'].map(function(t){
+      return '<div style="flex:1;min-width:150px;font-size:11px;line-height:1.5;color:#333;font-weight:600;border-left:2px solid #00915A;padding-left:9px">'+t+'</div>';
+    }).join('')+
+  '</div>'+
+
+  '<div style="padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;margin-bottom:16px">Choisissez la carte qui vous convient</div>'+
+    '<div style="display:flex;flex-direction:column;gap:12px">'+
+      cards.map(function(c){
+        return '<div style="border:1px solid #e5e5e5;border-radius:6px;padding:14px">'+
+          (c.tag?'<div style="display:inline-block;background:#E8F5EF;color:#006B42;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:4px 8px;border-radius:3px;margin-bottom:10px">'+c.tag+'</div>':'<div style="height:20px"></div>')+
+          cardMock(c.k,72)+
+          '<div style="font-size:15px;font-weight:900;color:#1a1a1a;margin:12px 0 6px">'+c.t+'</div>'+
+          '<div style="font-size:11px;color:#666;margin-bottom:10px">\u00c0 partir de <b style="color:#1a1a1a">'+c.p+' \u20ac /mois</b> <sup>(4)</sup></div>'+
+          '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">'+
+            c.b.map(function(x){return '<div style="font-size:11.5px;color:#444;line-height:1.5;display:flex;gap:7px"><span style="color:#00915A;font-weight:900;flex-shrink:0">\u2022</span><span>'+x+'</span></div>';}).join('')+
+          '</div>'+
+          '<span data-go class="lnk">En savoir plus sur la carte '+chevr()+'</span>'+
+        '</div>';
+      }).join('')+
+    '</div>'+
+    '<div style="font-size:10.5px;color:#888;line-height:1.6;margin:14px 0 16px"><sup>(4)</sup> Chacun des produits et services inclus dans l\u2019offre group\u00e9e peut \u00eatre souscrit s\u00e9par\u00e9ment.</div>'+
+    '<button data-go class="cta" style="width:100%">Ouvrir un compte</button>'+
+  '</div>'+
+
+  '<div class="hr"></div>'+
+
+  '<div style="background:#0d0d0d;color:#fff;padding:26px 16px">'+
+    '<div style="max-width:280px;margin-bottom:18px">'+cardMock('infinite',110)+'</div>'+
+    '<div style="font-size:22px;font-weight:900;margin-bottom:10px">Visa Infinite</div>'+
+    '<div style="font-size:13px;line-height:1.7;color:rgba(255,255,255,.85);margin-bottom:12px">Avec la carte Visa Infinite, vous b\u00e9n\u00e9ficiez d\u2019une carte haut de gamme, d\u2019une capacit\u00e9 de d\u00e9pense \u00e0 votre mesure en Belgique comme \u00e0 l\u2019\u00e9tranger et d\u2019une conciergerie 24h/24 et 7j/7.</div>'+
+    '<div style="font-size:12px;color:rgba(255,255,255,.6);font-style:italic">Disponible uniquement en agence afin de vous garantir un service sur mesure.</div>'+
+  '</div>'+
+
+  '<div style="padding:24px 14px;background:#f7f7f7">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.25;margin-bottom:14px">Pr\u00e8s de chez vous ou en ligne, nos experts vous accompagnent</div>'+
+    ['Nos conseillers vous font b\u00e9n\u00e9ficier de leur expertise pour vous offrir des solutions \u00e0 la hauteur de vos ambitions.','\u00c0 chaque \u00e9tape de votre vie, nous sommes \u00e0 vos c\u00f4t\u00e9s pour concr\u00e9tiser vos projets et anticiper vos besoins.'].map(function(t){
+      return '<div style="display:flex;gap:9px;font-size:12.5px;color:#444;line-height:1.6;margin-bottom:10px"><span style="color:#00915A;font-weight:900">\u2014</span><span>'+t+'</span></div>';
+    }).join('')+
+    '<button data-go class="cta" style="width:100%;margin-top:8px">Ouvrir un compte</button>'+
+  '</div>'+
+
+  '<div style="padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.25;margin-bottom:10px">Explorez notre r\u00e9seau national d\u2019agences</div>'+
+    '<div style="font-size:12.5px;color:#555;line-height:1.65;margin-bottom:14px">Trouvez l\u2019agence la plus proche de chez vous et consultez les horaires de prise de rendez-vous avec nos conseillers experts.</div>'+
+    '<button data-go class="cta2" style="width:100%">Trouver une agence</button>'+
+  '</div>'+
+
+  '<div class="hr"></div>'+
+
+  '<div style="padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.25;margin-bottom:14px">Le meilleur de votre banque dans une application mobile</div>'+
+    ['Des alertes personnalisables en temps r\u00e9el','Enrichissez vos connaissances avec les avis d\u2019experts','Une vue d\u2019ensemble de votre \u00e9pargne'].map(function(t){
+      return '<div style="display:flex;gap:9px;font-size:12.5px;color:#444;line-height:1.6;margin-bottom:8px"><span style="color:#00915A;font-weight:900">\u2713</span><span>'+t+'</span></div>';
+    }).join('')+
+    '<div style="display:flex;gap:10px;margin:16px 0">'+
+      [{v:'4,7',s:'Sur l\u2019App Store'},{v:'4,6',s:'Sur Google Play'}].map(function(r){
+        return '<div style="flex:1;border:1px solid #e5e5e5;border-radius:6px;padding:10px 12px"><div style="font-size:20px;font-weight:900;color:#00915A;line-height:1">'+r.v+'</div><div style="font-size:9.5px;color:#888;margin-top:3px">'+r.s+'</div></div>';
+      }).join('')+
+    '</div>'+
+    '<div style="display:flex;gap:10px"><button data-go class="cta2" style="flex:1">D\u00e9couvrir l\u2019application</button><button data-go class="cta" style="flex:1">Ouvrir un compte</button></div>'+
+  '</div>'+
+
+  '<div style="background:#f7f7f7;padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.25;margin-bottom:14px">Une offre de produits adapt\u00e9e \u00e0 tous vos besoins</div>'+
+    tiles.map(function(t){
+      return '<div data-go style="background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:14px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer">'+
+        '<div><div style="font-size:13px;font-weight:800;color:#1a1a1a;margin-bottom:3px">'+t.t+'</div><div style="font-size:11px;color:#777;line-height:1.5">'+t.d+'</div></div>'+chevr()+'</div>';
+    }).join('')+
+  '</div>'+
+
+  '<div style="padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;margin-bottom:14px">\u00c0 d\u00e9couvrir en ce moment</div>'+
+    [{t:'R\u00e9compensez vos achats gr\u00e2ce au cashback',d:'Profitez de remises sur vos achats avec le programme de cashback gratuit de BNP Paribas. Payez par carte et r\u00e9cup\u00e9rez une partie de vos d\u00e9penses.',l:'D\u00e9couvrir Mes Extras'},
+     {t:'Calculez votre impact carbone',d:'Estimez l\u2019impact environnemental de vos d\u00e9penses et d\u00e9couvrez des moyens simples d\u2019am\u00e9liorer votre empreinte \u00e9cologique.',l:'D\u00e9couvrir l\u2019empreinte carbone'}].map(function(x){
+      return '<div style="border:1px solid #e5e5e5;border-radius:6px;padding:16px;margin-bottom:10px">'+
+        '<div style="font-size:14px;font-weight:900;color:#1a1a1a;line-height:1.35;margin-bottom:7px">'+x.t+'</div>'+
+        '<div style="font-size:11.5px;color:#666;line-height:1.6;margin-bottom:11px">'+x.d+'</div>'+
+        '<span data-go class="lnk">'+x.l+' '+chevr()+'</span></div>';
+    }).join('')+
+  '</div>'+
+
+  '<div class="hr"></div>'+
+
+  '<div style="padding:24px 14px;background:#f7f7f7">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.3;margin-bottom:16px">Ouvrez votre compte bancaire en quelques minutes, simple, rapide et s\u00e9curis\u00e9</div>'+
+    ['Remplissez vos informations personnelles','S\u00e9lectionnez votre carte et l\u2019offre qui vous convient','Confirmez votre identit\u00e9 et d\u00e9posez vos pi\u00e8ces justificatives','Bienvenue chez BNP Paribas'].map(function(t,i){
+      return '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px">'+
+        '<div style="width:26px;height:26px;border-radius:50%;background:#00915A;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</div>'+
+        '<div style="font-size:12.5px;color:#333;line-height:1.6;padding-top:4px"><span style="font-size:9px;font-weight:800;color:#aaa;letter-spacing:1px;text-transform:uppercase;display:block">\u00c9tape '+(i+1)+'</span>'+t+'</div>'+
+      '</div>';
+    }).join('')+
+  '</div>'+
+
+  '<div style="padding:24px 14px">'+
+    '<div style="font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.3;margin-bottom:10px">Nous nous occupons du changement de votre banque</div>'+
+    '<div style="font-size:12.5px;color:#555;line-height:1.65;margin-bottom:14px">Prise en charge gratuite et rapide des formalit\u00e9s li\u00e9es \u00e0 votre changement de compte gr\u00e2ce \u00e0 notre service d\u2019aide \u00e0 la mobilit\u00e9 bancaire.</div>'+
+    '<span data-go class="lnk" style="margin-bottom:14px">En savoir plus '+chevr()+'</span>'+
+    '<div style="display:flex;gap:10px;margin-top:14px"><button data-go class="cta2" style="flex:1">Suivre mon dossier</button><button data-go class="cta" style="flex:1">Ouvrir un compte</button></div>'+
+  '</div>'+
+
+  '<div style="background:#f0f0f0;padding:18px 14px">'+
+    '<div style="font-size:9.5px;color:#777;line-height:1.7;display:flex;flex-direction:column;gap:9px">'+
+      '<div><b>(1)</b> Offre valable jusqu\u2019au 15/06/2026 inclus. Elle s\u2019adresse aux personnes physiques majeures r\u00e9sidant en Belgique, qui ouvrent un premier compte de d\u00e9p\u00f4t chez BNP Paribas avec une carte Visa Premier. Offre soumise \u00e0 l\u2019acceptation de BNP Paribas. La prime de bienvenue de 80 \u20ac est vers\u00e9e apr\u00e8s l\u2019ouverture d\u00e9finitive du compte, sous r\u00e9serve d\u2019avoir r\u00e9alis\u00e9 au moins 10 op\u00e9rations de carte dans les 3 mois suivant la r\u00e9ception de la carte.</div>'+
+      '<div><b>(2)</b> BNP Paribas figure parmi les premi\u00e8res banques de la zone euro par le total de bilan et se distingue par la puissance de son mod\u00e8le int\u00e9gr\u00e9 et diversifi\u00e9.</div>'+
+      '<div><b>(3)</b> Label Meilleur Conseil \u00c9pargne 2025 d\u00e9cern\u00e9 pour la qualit\u00e9 du site web et l\u2019approche commerciale.</div>'+
+      '<div><b>(4)</b> Le montant de chaque op\u00e9ration effectu\u00e9e \u00e0 l\u2019aide de la carte est d\u00e9bit\u00e9 directement sur le compte du client, apr\u00e8s v\u00e9rification automatique du solde disponible.</div>'+
+    '</div>'+
+  '</div>'+
+
+  '<div style="background:#0B1F17;color:#fff;padding:24px 14px">'+
+    '<div style="font-size:11px;color:rgba(255,255,255,.6);margin-bottom:12px">Suivez-nous sur :</div>'+
+    '<div style="display:flex;gap:9px;margin-bottom:20px">'+
+      ['f','X','in','IG','YT'].map(function(s){return '<div style="width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800">'+s+'</div>';}).join('')+
+    '</div>'+
+    [{t:'Contact',d:'Nos conseillers vous r\u00e9pondent par t\u00e9l\u00e9phone, chat, mail ou gr\u00e2ce \u00e0 nos services en ligne.'},
+     {t:'Trouver une agence',d:'Retrouvez facilement l\u2019agence la plus proche avec ses horaires d\u2019ouverture et les services disponibles.'},
+     {t:'Les applications mobiles',d:'D\u00e9couvrez nos applications pour g\u00e9rer vos comptes, payer avec votre mobile et vous simplifier la vie.'}].map(function(c){
+      return '<div style="padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1)"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">'+c.t+'</div><div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.6">'+c.d+'</div></div>';
+    }).join('')+
+    [{t:'Informations l\u00e9gales',l:['Donn\u00e9es personnelles','Mentions l\u00e9gales','Cookies','R\u00e9glementation','Fonds de Garantie des D\u00e9p\u00f4ts','Param\u00e8tres des cookies','R\u00e9silier un contrat']},
+     {t:'Nous conna\u00eetre',l:['La banque d\u2019un monde qui change','Nos engagements responsables','Emploi &amp; Carri\u00e8re']},
+     {t:'Informations',l:['Accessibilit\u00e9 : partiellement conforme','Site s\u00e9curis\u00e9','Conditions d\u2019\u00e9ligibilit\u00e9','Tarifs et conditions','Glossaire']},
+     {t:'Nos autres sites',l:['Les Professionnels','Les Entreprises','La Banque Priv\u00e9e','Le Groupe BNP Paribas']}].map(function(col){
+      return '<div style="padding:16px 0 0"><div style="font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#5FC49A;margin-bottom:7px">'+col.t+'</div>'+
+        col.l.map(function(x){return '<div data-go style="font-size:11.5px;color:rgba(255,255,255,.65);padding:4px 0;cursor:pointer">'+x+'</div>';}).join('')+'</div>';
+    }).join('')+
+    '<div style="font-size:10px;color:rgba(255,255,255,.45);line-height:1.7;margin-top:20px;border-top:1px solid rgba(255,255,255,.1);padding-top:14px">Pour la bonne ex\u00e9cution de vos contrats, et en cas de r\u00e9clamation, votre conseiller est joignable sur sa ligne directe (appel non surtax\u00e9).</div>'+
+    '<div style="font-size:9.5px;color:rgba(255,255,255,.35);line-height:1.7;margin-top:12px">BNP Paribas Fortis \u2014 Montagne du Parc 3, 1000 Bruxelles \u2014 Belgique</div>'+
+  '</div>'+
+  '</div>';
+}
+
+/* ================= CONNEXION ================= */
+function rLogin(){
+  return '<div style="background:#fff;min-height:100vh;display:flex;flex-direction:column">'+
+    '<div style="background:#00915A;padding:14px 24px 28px;display:flex;flex-direction:column;align-items:center;position:relative">'+
+      '<button id="btnback" style="position:absolute;left:14px;top:14px;background:rgba(255,255,255,.18);border:none;border-radius:4px;padding:6px 10px;color:#fff;font-size:11px;font-weight:700">\u2039 Site</button>'+
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px">'+
+        '<div style="background:#fff;border-radius:8px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.15)">'+sgLogoFull(38)+'</div>'+
+      '</div>'+
+      '<div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,.8);letter-spacing:2px;font-weight:600">ESPACE CLIENT</div>'+
+    '</div>'+
+    '<div style="flex:1;padding:32px 24px 24px;display:flex;flex-direction:column">'+
+      '<div style="font-size:22px;font-weight:800;color:#1a1a1a;margin-bottom:4px">Connexion</div>'+
+      '<div style="font-size:13px;color:#888;margin-bottom:28px">Acc\u00e9dez \u00e0 votre espace s\u00e9curis\u00e9</div>'+
+      '<label style="font-size:11px;font-weight:700;color:#555;display:block;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase">Num\u00e9ro client</label>'+
+      '<div style="position:relative;margin-bottom:16px">'+
+        '<div style="position:absolute;left:14px;top:50%;transform:translateY(-50%)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#aaa" stroke-width="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#aaa" stroke-width="1.8" stroke-linecap="round"/></svg></div>'+
+        '<input id="ii" value="'+lid+'" style="width:100%;padding:14px 14px 14px 44px;border-radius:10px;border:1.5px solid '+(loginErr?'#00915A':'#ddd')+';font-size:16px;background:#fafafa;outline:none" type="text" inputmode="numeric" placeholder="7 \u00e0 10 chiffres" autocomplete="off"/>'+
+      '</div>'+
+      '<label style="font-size:11px;font-weight:700;color:#555;display:block;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase">Code de s\u00e9curit\u00e9</label>'+
+      '<div style="position:relative;margin-bottom:16px">'+
+        '<div style="position:absolute;left:14px;top:50%;transform:translateY(-50%)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="12" rx="2" stroke="#aaa" stroke-width="1.8"/><path d="M7 11V7a5 5 0 0110 0v4" stroke="#aaa" stroke-width="1.8" stroke-linecap="round"/></svg></div>'+
+        '<input id="icx" value="'+lcode+'" style="width:100%;padding:14px 44px 14px 44px;border-radius:10px;border:1.5px solid '+(loginErr?'#00915A':'#ddd')+';font-size:16px;background:#fafafa;outline:none" type="'+(showCode?'text':'password')+'" inputmode="numeric" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" autocomplete="off"/>'+
+        '<button id="eye" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;padding:0">'+eyeI(showCode)+'</button>'+
+      '</div>'+
+      (loginErr?'<div style="background:#E8F5EF;border:1px solid #9AD5BC;border-radius:8px;padding:10px 14px;margin-bottom:16px;color:#006B42;font-size:13px;font-weight:500">'+loginErr+'</div>':'')+
+      '<div style="text-align:right;margin-bottom:24px"><span id="forgot" style="color:#00915A;font-size:13px;font-weight:600;cursor:pointer">Num\u00e9ro client ou code oubli\u00e9 ?</span></div>'+
+      '<button id="btnlog" style="width:100%;background:#00915A;color:#fff;border:none;border-radius:10px;padding:15px 0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px"'+(loginLoad?' disabled':'')+'>'+
+        (loginLoad?spn()+'Connexion en cours\u2026':'Se connecter')+
+      '</button>'+
+      '<div style="display:flex;align-items:center;gap:10px;margin:22px 0"><div style="flex:1;height:1px;background:#eee"></div><span style="font-size:12px;color:#bbb">ou</span><div style="flex:1;height:1px;background:#eee"></div></div>'+
+      '<button id="btnface" style="width:100%;background:#fff;color:#333;border:1.5px solid #e0e0e0;border-radius:10px;padding:13px 0;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2C8.13 2 5 5.13 5 9v1H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2v-8a2 2 0 00-2-2h-1V9c0-3.87-3.13-7-7-7z" stroke="#555" stroke-width="1.6"/><circle cx="12" cy="16" r="1.5" fill="#555"/></svg>Se connecter avec Face ID / Touch ID</button>'+
+      '<div style="text-align:center;margin-top:20px;font-size:13px;color:#888">Pas encore client ? <span id="ouvrir" style="color:#00915A;font-weight:700;cursor:pointer">Ouvrir un compte</span></div>'+
+      '<div style="margin-top:auto;padding-top:32px;text-align:center;font-size:11px;color:#bbb;line-height:1.8">BNP Paribas Fortis \u2014 Montagne du Parc 3, 1000 Bruxelles</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function rTopBar(){
+  return '<div class="topbar">'+
+    '<div style="display:flex;align-items:center;gap:10px">'+
+      '<button id="btnburg" style="background:none;border:none;padding:4px;display:flex;flex-direction:column;gap:4px;cursor:pointer"><span style="display:block;width:20px;height:2.5px;background:#1a1a1a;border-radius:2px"></span><span style="display:block;width:20px;height:2.5px;background:#1a1a1a;border-radius:2px"></span><span style="display:block;width:20px;height:2.5px;background:#1a1a1a;border-radius:2px"></span></button>'+
+      sgLogoFull(26)+
+    '</div>'+
+    '<div style="display:flex;gap:18px;align-items:center">'+
+      '<div id="btnnotif" style="position:relative;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/></svg><div style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#00915A;border-radius:50%"></div></div>'+
+      '<div id="btnprofil" style="cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#1a1a1a" stroke-width="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/></svg></div>'+
+    '</div>'+
+  '</div>';
+}
+
+function rBottomBar(){
+  var tabs=[{id:'accueil',l:'Accueil',s:svgH},{id:'comptes',l:'Comptes',s:svgC},{id:'virements',l:'Virements',s:svgV},{id:'assurances',l:'Assurances',s:svgA},{id:'menu',l:'Menu',s:svgM}];
+  return '<div class="bottombar">'+tabs.map(function(t){var a=tab===t.id;return '<button class="tab-btn" data-tab="'+t.id+'">'+t.s(a)+'<span class="tab-lbl'+(a?' act':'')+'">'+t.l+'</span></button>';}).join('')+'</div>';
+}
+
+function opIc(op){
+  if(op.st==='en_cours')return '<div class="op-icon" style="background:#FDF1E3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#C87A1E" stroke-width="2"/><polyline points="12,7 12,12 15.5,14" stroke="#C87A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  if(op.st==='bloque')return '<div class="op-icon" style="background:#FBEDEA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2" stroke="#C0392B" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#C0392B" stroke-width="2" stroke-linecap="round"/></svg></div>';
+  if(op.st==='annule')return '<div class="op-icon" style="background:#F0F0F0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="#777" stroke-width="2.2" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#777" stroke-width="2.2" stroke-linecap="round"/></svg></div>';
+  if(op.plus)return '<div class="op-icon" style="background:#E8F5EF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M12 20l-5-5M12 20l5-5" stroke="#00915A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  return '<div class="op-icon" style="background:#E8F5EF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 8h14M5 8l4-4M5 8l4 4" stroke="#00915A" stroke-width="2" stroke-linecap="round"/><path d="M19 16H5M19 16l-4-4M19 16l-4 4" stroke="#00915A" stroke-width="2" stroke-linecap="round"/></svg></div>';
+}
+
+function stChip(op){
+  if(op.st==='en_cours')return '<span style="display:inline-block;background:#FDF1E3;color:#B4701E;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:8px;letter-spacing:.3px;margin-top:4px">EN COURS \u00b7 '+reste(op.due)+'</span>';
+  if(op.st==='bloque')return '<span style="display:inline-block;background:#FBEDEA;color:#C0392B;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:8px;letter-spacing:.3px;margin-top:4px">BLOQU\u00c9</span>';
+  if(op.st==='annule')return '<span style="display:inline-block;background:#F0F0F0;color:#666;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:8px;letter-spacing:.3px;margin-top:4px">ANNUL\u00c9</span>';
+  return '';
+}
+
+function rOps(ops){
+  if(!ops.length)return '<div style="padding:20px;text-align:center;color:#bbb;font-size:13px">Aucune op\u00e9ration</div>';
+  return ops.map(function(op){
+    return '<div class="op-row">'+opIc(op)+
+      '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;color:#1a1a1a">'+op.label+'</div><div style="font-size:12px;color:#aaa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+op.sub+'</div>'+stChip(op)+'</div>'+
+      '<div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:13.5px;color:'+(op.plus?'#00915A':'#1a1a1a')+';'+(op.st==='annule'?'text-decoration:line-through;color:#999;':'')+'">'+((op.plus?'+ ':'- ')+fmt(Math.abs(op.amt)))+'</div><div style="font-size:11px;color:#aaa;margin-top:2px">'+op.d+'</div></div></div>';
+  }).join('');
+}
+
+function gestCard(){
+  return '<div style="background:#fff;border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)">'+
+    '<div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#006B42,#00915A);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;flex-shrink:0">JM</div>'+
+    '<div style="flex:1"><div style="font-size:10px;color:#888">Votre conseiller</div><div style="font-weight:700;font-size:13px;color:#1a1a1a">'+GEST+'</div><div style="font-size:10px;color:#555;font-weight:600">Conseiller financier</div></div>'+
+    '<button class="gm-btn" style="width:36px;height:36px;border-radius:50%;border:1.5px solid #00915A;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="2" stroke="#00915A" stroke-width="1.8"/><path d="M2 8l10 7 10-7" stroke="#00915A" stroke-width="1.8" stroke-linecap="round"/></svg></button>'+
+  '</div>'+
+  '<div class="gm-box" style="display:none;margin-top:-8px;margin-bottom:10px;background:#f5f5f5;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;color:#1a1a1a;word-break:break-all">\u2709\ufe0f '+EGEST+'</div>';
+}
+
+function rAccueil(){
+  var d=dt();
+  var nbEnCours=S.ops.filter(function(o){return o.st==='en_cours';}).length;
+  return '<div style="padding:14px 14px 80px">'+
+    '<div style="margin-bottom:14px"><div style="color:#555;font-size:11px">Bonjour,</div>'+
+    '<div style="font-weight:900;font-size:22px;color:#1a1a1a">'+NOM+'</div>'+
+    '<div style="font-size:11px;color:#aaa;margin-top:2px">Derni\u00e8re connexion : '+d.d+' \u00e0 '+d.t+'</div></div>'+
+    '<div style="background:linear-gradient(140deg,#02301F,#006B42 40%,#00915A 100%);border-radius:20px;padding:14px 16px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,145,90,.3)">'+
+      '<div style="position:absolute;right:-10px;top:-10px;opacity:.08">'+sgLogo(140)+'</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2">'+
+        '<div style="color:rgba(255,255,255,.88);font-size:15px;font-weight:500">Solde total</div>'+
+        '<div style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 10px;font-size:9px;font-weight:800;color:#fff;letter-spacing:.6px">\u2713 ACTIF</div>'+
+      '</div>'+
+      '<div style="color:#fff;font-weight:900;font-size:20px;letter-spacing:-0.5px;margin:6px 0 14px;position:relative;z-index:2">'+fmt(S.solde)+'</div>'+
+      '<div data-tab="comptes" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;position:relative;z-index:2"><span style="color:#fff;font-size:15px;font-weight:600">Tous mes comptes</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><polyline points="9,6 15,12 9,18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>'+
+    '</div>'+
+    (nbEnCours?'<div data-tab="virements" style="background:#FDF1E3;border:1px solid #F2DCC0;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#C87A1E" stroke-width="2"/><polyline points="12,7 12,12 15.5,14" stroke="#C87A1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="flex:1;font-size:12px;color:#8A5A15;font-weight:700">'+nbEnCours+' virement(s) en cours de traitement</div>'+chevr()+'</div>':'')+
+    '<div data-tab="comptes" style="background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);cursor:pointer">'+
+      '<div style="width:46px;height:46px;border-radius:12px;background:#00915A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="#fff" stroke-width="1.8"/><line x1="2" y1="10" x2="22" y2="10" stroke="#fff" stroke-width="1.8"/><line x1="6" y1="15" x2="10" y2="15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:13px;color:#1a1a1a">COMPTE \u00c0 VUE</div><div style="font-size:12px;color:#999;margin-top:3px">\u2022\u2022\u2022\u2022 6769 \u00b7 GEBABEBB</div></div>'+
+      '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0"><span style="font-weight:800;font-size:13.5px;color:#00915A">'+fmt(S.solde)+'</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="9,6 15,12 9,18" stroke="#00915A" stroke-width="2.2" stroke-linecap="round"/></svg></div>'+
+    '</div>'+
+    '<div style="background:#fff;border-radius:16px;padding:12px;display:flex;justify-content:space-around;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)">'+
+      [{icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 9h14M5 9l4-4M5 9l4 4" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 15H5M19 15l-4-4M19 15l-4 4" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',l:'Virement',t:'virements'},
+       {icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="#1a1a1a" stroke-width="1.8"/><line x1="2" y1="10" x2="22" y2="10" stroke="#1a1a1a" stroke-width="1.8"/></svg>',l:'Mes cartes',t:'comptes'},
+       {icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="#1a1a1a" stroke-width="1.8"/><polyline points="14 2 14 8 20 8" stroke="#1a1a1a" stroke-width="1.8"/></svg>',l:'Documents',t:'documents'},
+       {icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3L4 7v6c0 4.5 3.5 8.5 8 10 4.5-1.5 8-5.5 8-10V7L12 3z" stroke="#1a1a1a" stroke-width="1.8"/></svg>',l:'Assurances',t:'assurances'},
+      ].map(function(a){return '<div data-tab="'+a.t+'" style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer"><div style="width:44px;height:44px;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center">'+a.icon+'</div><span style="font-size:11px;color:#333;font-weight:500">'+a.l+'</span></div>';}).join('')+
+    '</div>'+
+    gestCard()+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-weight:800;font-size:15px;color:#1a1a1a">Derni\u00e8res op\u00e9rations</span><span data-tab="virements" style="color:#00915A;font-size:12px;font-weight:600;cursor:pointer">Voir tout \u203a</span></div>'+
+    '<div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.07)">'+rOps(S.ops.slice(0,5))+'</div>'+
+  '</div>';
+}
+
+function rComptes(){
+  return '<div style="padding:14px 14px 80px">'+
+    '<div style="font-weight:800;font-size:20px;color:#1a1a1a;margin-bottom:14px">MES CARTES</div>'+
+
+    '<div id="card-wrap" style="width:100%;aspect-ratio:85.6/54;margin-bottom:6px;perspective:1200px">'+
+      '<div id="card-inner" style="position:relative;width:100%;height:100%;transition:transform 0.65s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d">'+
+
+        '<div id="card-front" onclick="cardClick()" style="position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:linear-gradient(160deg,#00613F 0%,#00915A 55%,#004C32 100%);border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,.45);color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden">'+
+          '<div style="position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)"></div>'+
+          '<div style="position:absolute;right:30px;top:30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.05)"></div>'+
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2">'+
+            '<div style="display:flex;align-items:center;gap:6px">'+
+              starsSvg(22)+
+              '<div style="line-height:1.1"><div style="font-size:7px;font-weight:900;color:rgba(255,255,255,.9);letter-spacing:.5px">BNP</div><div style="font-size:7px;font-weight:900;color:rgba(255,255,255,.9);letter-spacing:.5px">PARIBAS</div></div>'+
+            '</div>'+
+            '<div style="text-align:right"><div style="font-size:13px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:1px">VISA</div><div style="font-size:8px;color:rgba(255,255,255,.6);letter-spacing:.5px">Premier</div></div>'+
+          '</div>'+
+          '<div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2">'+
+            '<div style="width:36px;height:26px;border-radius:4px;background:linear-gradient(135deg,#c8921e,#f5d060 30%,#d4af37 60%,#f5e58e 100%);position:relative;overflow:hidden"><div style="position:absolute;inset:0;border:1px solid rgba(0,0,0,.2);border-radius:4px"></div><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:16px;height:10px;border:1px solid rgba(0,0,0,.25);border-radius:1px"></div></div>'+
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 010 20" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 6a6 6 0 010 12" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 10a2 2 0 010 4" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+          '</div>'+
+          '<div id="cnum" data-shown="0" style="font-size:12px;letter-spacing:.22em;font-family:monospace;position:relative;z-index:2;color:rgba(255,255,255,.85)">4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769</div>'+
+          '<div style="display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2">'+
+            '<div style="min-width:0"><div style="font-size:6px;color:rgba(255,255,255,.45);letter-spacing:.5px;margin-bottom:1px">EXPIRE A FIN</div><div style="font-size:10px;font-family:monospace;color:rgba(255,255,255,.8)">12/26</div><div style="font-size:9px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.8);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+NOMCARTE+'</div></div>'+
+            '<div style="font-size:18px;font-weight:900;font-style:italic;color:rgba(255,255,255,.8);letter-spacing:-1px;flex-shrink:0;margin-left:8px">VISA</div>'+
+          '</div>'+
+        '</div>'+
+
+        '<div id="card-verso" onclick="cardClick()" style="position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:rotateY(180deg);background:linear-gradient(160deg,#00613F 0%,#00915A 55%,#004C32 100%);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;cursor:pointer">'+
+          '<div style="padding:7px 12px 0;display:flex;justify-content:space-between;align-items:center">'+
+            '<div style="font-size:5.5px;color:rgba(255,255,255,.5);line-height:1.5">Service Client : +32 2 762 20 00 ou +32 2 461 99 00 depuis l\'\u00e9tranger.</div>'+
+            '<div style="font-size:5.5px;color:rgba(255,255,255,.4);white-space:nowrap;margin-left:6px">ICA 17929 03/24</div>'+
+          '</div>'+
+          '<div style="background:#000;height:28px;margin:5px 0"></div>'+
+          '<div style="padding:0 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px">'+
+            '<div style="flex:1">'+
+              '<div style="font-size:6px;color:rgba(255,255,255,.5);letter-spacing:1px;margin-bottom:3px;text-transform:uppercase">Signature autoris\u00e9e</div>'+
+              '<div style="display:flex;height:26px;border-radius:3px;overflow:hidden">'+
+                '<div style="flex:1;background:repeating-linear-gradient(45deg,#f5ede8,#f5ede8 3px,#eac8b8 3px,#eac8b8 6px,#b8c8ea 6px,#b8c8ea 9px);display:flex;align-items:center;padding:0 8px">'+
+                  '<svg width="70" height="14" viewBox="0 0 120 30"><path d="M5,20 Q12,8 20,18 Q28,28 38,15 Q48,5 58,18 Q68,28 78,14 Q88,5 105,18" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/></svg>'+
+                '</div>'+
+                '<div style="background:#777;width:30px;display:flex;align-items:center;justify-content:center"><span style="font-size:10px;font-weight:900;color:#1a1a1a;font-family:monospace">123</span></div>'+
+              '</div>'+
+            '</div>'+
+            '<div style="width:30px;height:26px;background:linear-gradient(135deg,#2a2a2a,#444);border-radius:4px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);flex-shrink:0">'+
+              '<svg width="20" height="16" viewBox="0 0 60 48" fill="none"><path d="M8,38 Q14,20 28,14 Q42,8 48,20 Q52,30 44,34 Q36,38 30,28 Q24,18 32,14" stroke="rgba(255,255,255,0.8)" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M30,28 Q26,38 18,42" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"/><path d="M28,14 Q24,6 30,4 Q34,2 36,8" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+            '</div>'+
+          '</div>'+
+          '<div style="padding:6px 12px;flex:1;display:flex;justify-content:space-between;align-items:center">'+
+            '<div style="font-size:5.5px;color:rgba(255,255,255,.55);line-height:1.8">Cette carte est la propri\u00e9t\u00e9 de BNP PARIBAS FORTIS.<br>Si vous la trouvez, merci de la retourner \u00e0 :<br>BNP Paribas Fortis \u2014 Montagne du Parc 3, 1000 Bruxelles<br>Cette carte doit \u00eatre restitu\u00e9e sur simple demande.</div>'+
+            '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;margin-left:8px">'+
+              '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:1px">CE</div>'+
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2a10 10 0 010 20" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 6a6 6 0 010 12" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/><path d="M12 10a2 2 0 010 4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg>'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="text-align:center;font-size:10px;color:#aaa;margin-bottom:14px">1 clic = num\u00e9ro \u2022 2 clics = retourner</div>'+
+
+    '<div style="background:#E8F5EF;border:1px solid #9AD5BC;border-radius:10px;padding:10px 14px;display:flex;gap:8px;align-items:center;margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#00915A" stroke-width="2"/><polyline points="8,12 11,15 16,9" stroke="#00915A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="color:#006B42;font-weight:700;font-size:12px">Carte active \u2014 compte op\u00e9rationnel</div></div>'+
+    '<div style="background:#fff;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.05)"><span style="font-size:12px;color:#333">Solde disponible</span><span style="font-weight:800;color:#006B42;font-size:12px">'+fmt(S.solde)+'</span></div>'+
+
+    '<div style="font-weight:700;font-size:10px;color:#aaa;margin:10px 0 6px;letter-spacing:.8px;text-transform:uppercase">D\u00c9TAILS CARTE</div>'+
+    '<div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:14px">'+
+      [
+        {l:'Statut',v:'Active'},
+        {l:'Type',v:'Visa Premier'},
+        {l:'Num\u00e9ro',v:'<span id="num-det" style="cursor:pointer;font-family:monospace">4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769</span>'},
+        {l:'Expiration',v:'12 / 2026'},
+        {l:'Plafond paiement / mois',v:'3\u202f000,00 \u20ac'},
+        {l:'Plafond retrait / semaine',v:'1\u202f000,00 \u20ac'},
+        {l:'Sans contact',v:'Activ\u00e9'},
+      ].map(function(o){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#333">'+o.l+'</span><span style="font-weight:700;color:#006B42;font-size:11px">'+o.v+'</span></div>';}).join('')+
+    '</div>'+
+
+    '<div style="font-weight:700;font-size:10px;color:#aaa;margin:10px 0 6px;letter-spacing:.8px;text-transform:uppercase">COORDONN\u00c9ES BANCAIRES</div>'+
+    '<div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 6px rgba(0,0,0,.07)">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:10px;color:#888;font-weight:600">IBAN</span><span style="font-size:11px;color:#aaa;font-style:italic">Appuyer pour afficher</span></div>'+
+      '<div id="iban-val" style="font-family:monospace;font-size:13px;color:#1a1a1a;word-break:break-all;cursor:pointer">BE71 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022</div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:12px"><div><div style="font-size:10px;color:#888;font-weight:600">BIC / SWIFT</div><div style="font-family:monospace;font-size:12px;color:#1a1a1a;margin-top:2px">'+BIC+'</div></div><div style="text-align:right"><div style="font-size:10px;color:#888;font-weight:600">Banque</div><div style="font-size:12px;color:#1a1a1a;margin-top:2px">BNP Paribas</div></div></div>'+
+    '</div>'+
+    gestCard()+
+  '</div>';
+}
+
+var benefs=[
+  {i:'ML',n:'Martin Laurent',iban:'BE68 5390 0754 7034',email:'martin.laurent@gmail.com',col:'#123A30'},
+  {i:'MD',n:'Marie Dubois',iban:'BE71 0961 2345 6793',email:'marie.dubois@gmail.com',col:'#006B42'},
+  {i:'GS',n:'Guiot Sergio',iban:'BE45 6792 0055 0222',email:'guiot.sergio@gmail.com',col:'#00915A'},
+];
+
+function rVirements(){
+  var h='<div style="background:#fff;display:flex;border-bottom:1px solid #eee">'+
+    [{id:'virement',l:'Virement'},{id:'beneficiaires',l:'B\u00e9n\u00e9ficiaires'},{id:'historique',l:'Historique'}].map(function(t){
+      return '<div class="inner-tab'+(vtab===t.id?' act':'')+'" data-subtab="'+t.id+'">'+t.l+'</div>';
+    }).join('')+'</div>';
+  if(vtab==='virement'){
+    h+='<div style="background:#f5f5f5;padding-bottom:80px">'+
+      '<div style="background:#00915A;padding:18px 16px 22px;margin-bottom:-12px"><div style="font-weight:900;font-size:18px;color:#fff;margin-bottom:2px">Nouveau virement</div><div style="font-size:12px;color:rgba(255,255,255,.85)">Effectuez un virement en toute s\u00e9curit\u00e9</div></div>'+
+      '<div style="background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 16px">'+
+        '<div style="font-weight:700;font-size:11px;color:#aaa;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase">B\u00e9n\u00e9ficiaires fr\u00e9quents</div>'+
+        '<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px">'+
+          benefs.map(function(b,i){return '<div class="benef-item'+(virSel===i?' sel':'')+'" data-benef="'+i+'"><div style="width:36px;height:36px;border-radius:50%;background:'+b.col+';display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px">'+b.i+'</div><div style="font-size:10px;color:#333;font-weight:600">'+b.n.split(' ')[0]+'</div></div>';}).join('')+
+        '</div>'+
+        [
+          {id:'vb',l:'Nom du b\u00e9n\u00e9ficiaire',val:virBenef,ph:'Entrez le nom',t:'text',im:'text'},
+          {id:'vi',l:'IBAN',val:virIban,ph:'Entrez l\'IBAN',t:'text',im:'text'},
+          {id:'vc',l:'BIC',val:virBic,ph:'Entrez le BIC',t:'text',im:'text'},
+          {id:'vem',l:'Email (Gmail) du b\u00e9n\u00e9ficiaire',val:virEmail,ph:'ex. nom.prenom@gmail.com',t:'email',im:'email',ic:true},
+          {id:'vm',l:'Motif',val:virMotif,ph:'Entrez le motif',t:'text',im:'text'},
+          {id:'vmt',l:'Montant (\u20ac)',val:virMontant,ph:'Entrez le montant',t:'number',im:'decimal'},
+        ].map(function(f){return '<div style="background:#f8f8f8;border-radius:12px;margin-bottom:10px;border:1px solid #eee;overflow:hidden"><div style="font-size:11px;font-weight:600;color:#888;padding:10px 14px 0;display:flex;align-items:center;gap:5px">'+(f.ic?svgGm():'')+f.l+'</div><input id="'+f.id+'" style="width:100%;border:none;outline:none;background:transparent;font-size:15px;color:#1a1a1a;font-family:inherit;padding:6px 14px 10px" type="'+f.t+'" inputmode="'+f.im+'" autocomplete="off" placeholder="'+f.ph+'" value="'+f.val+'"/></div>';}).join('')+
+        '<div style="display:flex;justify-content:space-between;padding:12px 14px;background:#f8f8f8;border-radius:12px;margin-bottom:20px;border:1px solid #eee"><span style="color:#666;font-size:13px">Solde disponible</span><span style="font-weight:900;color:#006B42;font-size:13px">'+fmt(S.solde)+'</span></div>'+
+        '<div id="vmsg" style="display:none;background:#FBEDEA;border:1px solid #F0CFCA;border-radius:10px;padding:10px 14px;margin-bottom:12px;color:#C0392B;font-size:12px;font-weight:600"></div>'+
+        '<div style="display:flex;gap:10px">'+
+          '<button id="vcancel" style="flex:1;background:#fff;color:#00915A;border:2px solid #00915A;border-radius:14px;padding:15px 0;font-weight:700;font-size:14px">Annuler</button>'+
+          '<button id="vsub" style="flex:2;background:#00915A;color:#fff;border:none;border-radius:14px;padding:15px 0;font-weight:800;font-size:14px">Continuer</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }
+  if(vtab==='beneficiaires'){
+    h+='<div style="padding:14px 14px 80px"><div style="font-weight:900;font-size:19px;color:#1a1a1a;margin-bottom:14px">Mes b\u00e9n\u00e9ficiaires</div>'+
+      benefs.map(function(b,i){return '<div style="background:#fff;border-radius:14px;padding:14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 5px rgba(0,0,0,.06)"><div style="width:44px;height:44px;border-radius:50%;background:'+b.col+';display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0">'+b.i+'</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;color:#1a1a1a">'+b.n+'</div><div style="font-size:10px;color:#aaa;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+b.iban.substring(0,18)+'\u2026</div><div style="font-size:10px;color:#00915A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">'+b.email+'</div></div><button class="vto-btn" data-bi="'+i+'" style="background:#00915A;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:700;flex-shrink:0">Virer</button></div>';}).join('')+
+    '</div>';
+  }
+  if(vtab==='historique'){
+    var enc=S.ops.filter(function(o){return o.st==='en_cours';});
+    var fin=S.ops.filter(function(o){return o.st==='bloque'||o.st==='annule';});
+    var ok=S.ops.filter(function(o){return !o.st;});
+    h+='<div style="padding:14px 14px 80px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-weight:800;font-size:18px;color:#1a1a1a">Historique</div><button id="sim48" style="background:#fff;border:1.5px solid #00915A;color:#00915A;border-radius:8px;padding:6px 10px;font-size:10.5px;font-weight:700">Simuler 48 h</button></div>'+
+      '<div style="font-size:10.5px;color:#999;margin-bottom:14px">Les virements en cours passent automatiquement en bloqu\u00e9 ou annul\u00e9 apr\u00e8s 48 h.</div>'+
+      (enc.length?'<div style="font-weight:700;font-size:11px;color:#B4701E;margin-bottom:6px">EN COURS</div><div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.06);margin-bottom:14px">'+rOps(enc)+'</div>':'')+
+      (fin.length?'<div style="font-weight:700;font-size:11px;color:#C0392B;margin-bottom:6px">BLOQU\u00c9S ET ANNUL\u00c9S</div><div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.06);margin-bottom:14px">'+rOps(fin)+'</div>':'')+
+      (ok.length?'<div style="font-weight:700;font-size:11px;color:#555;margin-bottom:6px">EFFECTU\u00c9S</div><div style="background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.06)">'+rOps(ok)+'</div>':'')+
+    '</div>';
+  }
+  return h;
+}
+
+var assurs=[
+  {icon:'&#127968;',l:'Assurance habitation',d:'Contrat actif \u2014 Multirisque',details:[{k:'N\u00b0 contrat',v:'AH-2024-78432'},{k:'Adresse couverte',v:ADRESSE},{k:'Cotisation',v:'38,00 \u20ac/mois'},{k:'Franchise',v:'150 \u20ac'},{k:'Prochaine \u00e9ch\u00e9ance',v:'01/09/2026'}]},
+  {icon:'&#128663;',l:'Assurance auto',d:'Contrat actif \u2014 Tous risques',details:[{k:'N\u00b0 contrat',v:'AA-2023-19204'},{k:'V\u00e9hicule',v:'Peugeot 3008'},{k:'Formule',v:'Tous risques'},{k:'Cotisation',v:'72,00 \u20ac/mois'},{k:'Bonus',v:'0,50 (bonus 50%)'}]},
+  {icon:'&#10084;',l:'Assurance vie',d:'Compte \u00c9pargne Logement \u2014 59\u202f170,50 \u20ac',details:[{k:'N\u00b0 contrat',v:'AV-2019-00312'},{k:'Encours',v:'59\u202f170,50 \u20ac'},{k:'Taux garanti',v:'2,40 % / an'},{k:'Date d\'ouverture',v:DOUT}]},
+  {icon:'&#127973;',l:'Sant\u00e9 / Pr\u00e9voyance',d:'Formule Sant\u00e9 Confort',details:[{k:'N\u00b0 adh\u00e9rent',v:'00487219'},{k:'Formule',v:'Confort \u2014 Individuel'},{k:'Cotisation',v:'46,00 \u20ac/mois'},{k:'Carte Tiers Payant',v:'Active'}]},
+  {icon:'&#128222;',l:'Contacter mon conseiller',d:GEST+' \u00b7 Disponible 24h/24',details:[{k:'Email',v:EGEST},{k:'Disponibilit\u00e9',v:'24h/24 \u2014 7j/7'}]},
+  {icon:'&#128274;',l:'S\u00e9curit\u00e9 du compte',d:'Double authentification active',details:[{k:'Double authent.',v:'\u2713 Activ\u00e9e'},{k:'Appareils',v:'2 (iPhone, Mac)'},{k:'Alertes SMS',v:'Activ\u00e9es'}]},
+];
+
+function rAssurances(){
+  return '<div style="padding:14px 14px 80px"><div style="font-weight:800;font-size:20px;color:#1a1a1a;margin-bottom:14px">ASSURANCES &amp; SERVICES</div>'+
+    assurs.map(function(it,i){
+      return '<div class="assur-item" data-assur="'+i+'" style="background:#fff;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;margin-bottom:6px">'+
+        '<div style="width:38px;height:38px;border-radius:10px;background:#E8F5EF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">'+it.icon+'</div>'+
+        '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:12px;color:#1a1a1a">'+it.l+'</div><div style="font-size:10px;color:#888;margin-top:2px">'+it.d+'</div></div>'+
+        '<div style="transition:transform .2s;flex-shrink:0;'+(assurOpen===i?'transform:rotate(90deg)':'')+'">'+chevr()+'</div></div>'+
+      (assurOpen===i?'<div style="background:#E8F5EF;border-radius:0 0 12px 12px;margin-top:-4px;margin-bottom:6px;padding:10px 14px">'+
+        it.details.map(function(d){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(0,145,90,.12);font-size:11px"><span style="color:#888">'+d.k+'</span><span style="color:#1a1a1a;font-weight:700;text-align:right">'+d.v+'</span></div>';}).join('')+'</div>':'');
+    }).join('')+gestCard()+'</div>';
+}
+
+var mdocs=[
+  {l:'Relev\u00e9 de compte \u2014 Novembre 2026',date:'01/12/2026',type:'releve'},
+  {l:'Relev\u00e9 de compte \u2014 Octobre 2026',date:'01/11/2026',type:'releve'},
+  {l:'Relev\u00e9 de compte \u2014 Septembre 2026',date:'01/10/2026',type:'releve'},
+  {l:'RIB \u2014 Relev\u00e9 d\'Identit\u00e9 Bancaire',date:DOUT,type:'rib'},
+  {l:'Avis de virement \u2014 Notaire',date:'27/06/2026',type:'vir'},
+  {l:'Convention de compte \u00e0 vue',date:DOUT,type:'conv'},
+  {l:'Tableau des frais bancaires 2026',date:'01/01/2026',type:'frais'},
+  {l:'Attestation de solde',date:'15/06/2026',type:'attest'},
+];
+
+function svgDoc(){return ic('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="#00915A" stroke-width="1.8"/><polyline points="14 2 14 8 20 8" stroke="#00915A" stroke-width="1.8"/><line x1="8" y1="13" x2="16" y2="13" stroke="#00915A" stroke-width="1.5" stroke-linecap="round"/>');}
+
+function rDocuments(){
+  return '<div style="padding:14px 14px 80px">'+
+    '<div style="font-weight:800;font-size:20px;color:#1a1a1a">MES DOCUMENTS</div>'+
+    '<div style="font-size:12px;color:#888;margin:4px 0 14px">Retrouvez tous vos documents bancaires</div>'+
+    mdocs.map(function(doc,i){
+      return '<div class="doc-item" data-di="'+i+'" style="background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);cursor:pointer;margin-bottom:8px">'+
+        '<div style="width:40px;height:40px;border-radius:10px;background:#E8F5EF;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svgDoc()+'</div>'+
+        '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13px;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+doc.l+'</div><div style="font-size:10px;color:#bbb;margin-top:4px">'+doc.date+'</div></div>'+
+        chevr()+'</div>';
+    }).join('')+
+  '</div>';
+}
+
+function mRow(svg,l,v,vc){return '<div style="display:flex;align-items:center;padding:15px 18px;border-bottom:1px solid #f0f0f0;background:#fff;gap:14px"><div style="width:34px;height:34px;border-radius:50%;border:1.5px solid #E8F5EF;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svg+'</div><span style="flex:1;font-size:14px;color:#333;font-weight:500">'+l+'</span><span style="font-size:13px;font-weight:700;color:'+(vc||'#1a1a1a')+';text-align:right;max-width:58%;word-break:break-word">'+v+'</span></div>';}
+
+function rMenu(){
+  var svgP=ic('<circle cx="12" cy="8" r="4" stroke="#00915A" stroke-width="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#00915A" stroke-width="1.8" stroke-linecap="round"/>');
+  var svgS=ic('<path d="M12 3L4 7v6c0 4.5 3.5 8.5 8 10 4.5-1.5 8-5.5 8-10V7L12 3z" stroke="#00915A" stroke-width="1.8"/>');
+  var svgCl=ic('<rect x="3" y="4" width="18" height="18" rx="2" stroke="#00915A" stroke-width="1.8"/><line x1="3" y1="10" x2="21" y2="10" stroke="#00915A" stroke-width="1.8"/>');
+  var svgMl=ic('<rect x="2" y="4" width="20" height="16" rx="2" stroke="#00915A" stroke-width="1.8"/><path d="M2 8l10 7 10-7" stroke="#00915A" stroke-width="1.8" stroke-linecap="round"/>');
+  var svgLc=ic('<path d="M12 21s-7-5.6-7-11a7 7 0 0114 0c0 5.4-7 11-7 11z" stroke="#00915A" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" stroke="#00915A" stroke-width="1.8"/>');
+  var svgOk=ic('<circle cx="12" cy="12" r="9" stroke="#00915A" stroke-width="1.8"/><polyline points="8,12 11,15 16,9" stroke="#00915A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>');
+  var ini=NOM.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  var conf=ejConfigured(), pend=mailQ().length;
+  return '<div style="background:#f5f5f5;padding-bottom:80px">'+
+    '<div style="background:#fff;margin:14px 14px 0;border-radius:18px;padding:20px 18px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.07)">'+
+      '<div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#006B42,#00915A);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;flex-shrink:0">'+ini+'</div>'+
+      '<div style="min-width:0">'+
+        '<div style="font-weight:900;font-size:16px;color:#00915A;letter-spacing:.3px;line-height:1.2">'+NOM.toUpperCase()+'</div>'+
+        '<div style="font-size:11px;color:#aaa;margin-top:3px">N\u00b0 client '+VALID_ID+' \u00b7 Depuis 2019</div>'+
+        '<div style="font-size:11px;color:#aaa;margin-top:1px">\u00b7 '+VILLE+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="margin:12px 14px 0;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)">'+
+      mRow(svgP,'Nom',NOM)+
+      mRow(svgS,'Statut','Titulaire')+
+      mRow(svgCl,'Client depuis',DOUT)+
+      mRow(svgLc,'Adresse',ADRESSE)+
+      mRow(svgMl,'Conseiller',GEST)+
+      mRow(svgMl,'Email conseiller',EGEST)+
+      '<div style="display:flex;align-items:center;padding:15px 18px;background:#fff;gap:14px"><div style="width:34px;height:34px;border-radius:50%;border:1.5px solid #E8F5EF;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svgOk+'</div><span style="flex:1;font-size:14px;color:#333;font-weight:500">Statut du compte</span><span style="font-size:14px;font-weight:700;color:#00915A">Actif</span></div>'+
+    '</div>'+
+    '<div style="margin:12px 14px 0;background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.06)">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
+        '<div style="width:34px;height:34px;border-radius:50%;border:1.5px solid #E8F5EF;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+svgGm()+'</div>'+
+        '<div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#1a1a1a">Emails aux b\u00e9n\u00e9ficiaires</div><div style="font-size:11px;color:#888;margin-top:2px">Envoi automatique apr\u00e8s chaque virement</div></div>'+
+        '<span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px;background:'+(conf?'#E8F5EF':'#FBEDEA')+';color:'+(conf?'#006B42':'#C0392B')+';flex-shrink:0">'+(conf?'ACTIF':'INACTIF')+'</span>'+
+      '</div>'+
+      (pend?'<div style="font-size:11px;color:#888;margin-bottom:10px">'+pend+' email(s) en attente d\u2019envoi</div>':'')+
+      '<button id="mailcfg" style="width:100%;background:'+(conf?'#fff':'#00915A')+';color:'+(conf?'#00915A':'#fff')+';border:'+(conf?'1.5px solid #00915A':'none')+';border-radius:12px;padding:12px 0;font-weight:700;font-size:13px">'+(conf?'Modifier la configuration':'Configurer l\u2019envoi d\u2019emails')+'</button>'+
+    '</div>'+
+    '<div style="margin:12px 14px 0;background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-size:14px;color:#333;font-weight:500">Solde du compte</span><span style="font-size:15px;font-weight:900;color:#006B42">'+fmt(S.solde)+'</span></div>'+
+    '<div style="padding:14px"><button id="btnlog2" style="width:100%;background:#fff;color:#00915A;border:1.5px solid #00915A;border-radius:14px;padding:15px 0;font-weight:700;font-size:14px">Se d\u00e9connecter</button></div>'+
+  '</div>';
+}
+
+function rApp(){
+  var c='';
+  if(tab==='accueil')c=rAccueil();
+  else if(tab==='comptes')c=rComptes();
+  else if(tab==='virements')c=rVirements();
+  else if(tab==='assurances')c=rAssurances();
+  else if(tab==='documents')c=rDocuments();
+  else if(tab==='menu')c=rMenu();
+  return '<div style="display:flex;flex-direction:column;min-height:100vh;background:#f5f5f5">'+rTopBar()+'<div style="flex:1;overflow-y:auto;padding-bottom:60px">'+c+'</div>'+rBottomBar()+'</div>';
+}
+
+function cardClick(){
+  var n=document.getElementById('cnum');
+  var ci=document.getElementById('card-inner');
+  if(!ci||!n)return;
+  var flipped=ci.style.transform==='rotateY(180deg)';
+  if(flipped){
+    ci.style.transform='rotateY(0deg)';
+    n.textContent='4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769';
+    n.dataset.shown='0';
+  } else if(n.dataset.shown==='1'){
+    ci.style.transform='rotateY(180deg)';
+  } else {
+    n.textContent='4974 1234 5678 6769';
+    n.dataset.shown='1';
+  }
+}
+
+function showDocDetail(i){
+  var doc=mdocs[i];
+  var c='';
+  function row(k,v){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0"><span style="color:#888;font-size:13px">'+k+'</span><span style="font-weight:700;font-size:13px;color:#1a1a1a;max-width:60%;text-align:right;word-break:break-word">'+v+'</span></div>';}
+  if(doc.type==='releve'){c=row('Titulaire',NOM)+row('P\u00e9riode',doc.l)+row('Compte','\u2022\u2022\u2022\u2022 6769')+row('Solde cl\u00f4ture',fmt(S.solde))+row('Date',doc.date);}
+  else if(doc.type==='rib'){c=row('Titulaire',NOM)+row('Banque','BNP Paribas')+'<div style="padding:12px 0;border-bottom:1px solid #f0f0f0"><div style="color:#888;font-size:13px;margin-bottom:4px">IBAN</div><div style="font-weight:700;font-size:12px;font-family:monospace;word-break:break-all">'+IBAN+'</div></div>'+row('BIC',BIC)+row('Date',doc.date);}
+  else if(doc.type==='vir'){c=row('Type','Virement \u00e9mis')+row('B\u00e9n\u00e9ficiaire','Notaire \u2014 Acquisitions')+row('Montant','- 45 000,00 \u20ac')+row('Date',doc.date);}
+  else if(doc.type==='conv'){c=row('Banque','BNP Paribas')+row('Titulaire',NOM)+row('R\u00e9f\u00e9rence','CONV-2026-88412')+row('Statut','En vigueur');}
+  else if(doc.type==='frais'){c=row('Ann\u00e9e','2026')+row('Tenue de compte','2,00 \u20ac / mois')+row('Carte bancaire','45,00 \u20ac / an')+row('Virement SEPA','Gratuit')+row('Retrait DAB','Gratuit (r\u00e9seau BNP Paribas)');}
+  else{c=row('Titulaire',NOM)+row('Solde certifi\u00e9',fmt(S.solde))+row('Date',doc.date)+row('Statut','Certifi\u00e9');}
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;flex-direction:column;justify-content:flex-end;align-items:center';
+  d.innerHTML='<div style="background:#fff;width:100%;max-width:430px;border-radius:22px 22px 0 0;overflow:hidden;max-height:85vh;overflow-y:auto">'+
+    '<div style="background:#00915A;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;gap:10px">'+
+      '<div style="min-width:0"><div style="color:#fff;font-weight:800;font-size:14px">'+doc.l+'</div><div style="color:rgba(255,255,255,.8);font-size:11px;margin-top:2px">'+doc.date+'</div></div>'+
+      '<button id="cdoc" style="background:rgba(255,255,255,0.2);border:none;border-radius:50%;width:30px;height:30px;color:#fff;font-size:20px;cursor:pointer;line-height:1;flex-shrink:0">&#215;</button>'+
+    '</div>'+
+    '<div style="padding:0 18px 24px">'+c+'</div>'+
+  '</div>';
+  document.body.appendChild(d);
+  document.getElementById('cdoc').addEventListener('click',function(){d.remove();});
+  d.addEventListener('click',function(e){if(e.target===d)d.remove();});
+}
+
+function showNotif(){
+  var virHtml='';
+  if(notifs.length>0){
+    virHtml=notifs.map(function(n){
+      return '<div style="padding:14px 18px;border-bottom:1px solid #f0f0f0;display:flex;gap:12px;align-items:flex-start">'+
+        '<div style="width:36px;height:36px;border-radius:50%;background:#FDF1E3;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px">&#128229;</div>'+
+        '<div><div style="font-weight:800;font-size:13px;color:#B4701E;margin-bottom:3px">Virement en cours</div>'+
+        '<div style="font-size:12px;color:#444;line-height:1.6">Votre virement de <strong>'+n.montant+'</strong> \u00e0 <strong>'+n.benef+'</strong> est <strong style="color:#B4701E">en cours de traitement</strong>.<br>Motif : '+n.motif+(n.email?'<br>Email : '+n.email:'')+'</div>'+
+        '<div style="font-size:10px;color:#aaa;margin-top:4px">'+n.date+' \u00e0 '+n.heure+'</div></div>'+
+      '</div>';
+    }).join('');
+  }
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:56px';
+  d.innerHTML='<div style="background:#fff;width:92%;max-width:400px;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.2);max-height:85vh;overflow-y:auto">'+
+    '<div style="background:#00915A;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0">'+
+      '<div style="color:#fff;font-weight:800;font-size:16px">&#128226; Notifications'+(notifs.length>0?' <span style="background:rgba(255,255,255,0.3);border-radius:10px;padding:1px 8px;font-size:12px">'+notifs.length+'</span>':'')+'</div>'+
+      '<button id="cn" style="background:rgba(255,255,255,0.2);border:none;border-radius:50%;width:30px;height:30px;color:#fff;font-size:20px;cursor:pointer;line-height:1">&#215;</button>'+
+    '</div>'+
+    (notifs.length===0?'<div style="padding:20px 18px;text-align:center;color:#aaa;font-size:13px">Aucune notification pour le moment</div>':'')+
+    (virHtml||'')+
+    '<div style="padding:16px 18px;border-bottom:1px solid #f0f0f0"><div style="font-weight:800;font-size:13px;color:#00915A;margin-bottom:4px">Compte actif</div><div style="font-size:12px;color:#444;line-height:1.6">Titulaire : <strong>'+NOM+'</strong><br>Solde : <strong>'+fmt(S.solde)+'</strong><br>IBAN : <strong>'+IBAN+'</strong></div></div>'+
+    '<div style="padding:16px 18px;border-bottom:1px solid #f0f0f0"><div style="font-weight:800;font-size:13px;color:#00915A;margin-bottom:4px">Votre conseiller</div><div style="font-size:12px;color:#444;line-height:1.6">'+GEST+'<br><strong style="word-break:break-all">'+EGEST+'</strong></div></div>'+
+    '<div style="padding:16px 18px"><div style="font-weight:800;font-size:13px;color:#00915A;margin-bottom:4px">S\u00e9curit\u00e9</div><div style="font-size:12px;color:#444">Double authentification active</div></div>'+
+  '</div>';
+  document.body.appendChild(d);
+  document.getElementById('cn').addEventListener('click',function(){d.remove();});
+  d.addEventListener('click',function(e){if(e.target===d)d.remove();});
+}
+
+function showProfil(){
+  var ini=NOM.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:56px;overflow-y:auto';
+  d.innerHTML='<div style="background:#fff;width:92%;max-width:400px;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.2);margin-bottom:20px">'+
+    '<div style="background:linear-gradient(135deg,#006B42,#00915A);padding:20px 18px;display:flex;align-items:center;gap:14px">'+
+      '<div style="width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;flex-shrink:0">'+ini+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px;color:#fff;line-height:1.25">'+NOM+'</div><div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:3px">N\u00b0 client '+VALID_ID+' \u00b7 '+VILLE+'</div></div>'+
+      '<button id="cp" style="background:rgba(255,255,255,0.2);border:none;border-radius:50%;width:30px;height:30px;color:#fff;font-size:20px;cursor:pointer;line-height:1;flex-shrink:0">&#215;</button>'+
+    '</div>'+
+    [
+      {l:'Solde disponible',v:fmt(S.solde),col:'#006B42'},
+      {l:'Adresse',v:ADRESSE},
+      {l:'IBAN',v:IBAN},
+      {l:'BIC / SWIFT',v:BIC},
+      {l:'N\u00b0 de carte',v:'4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769'},
+      {l:'Expiration carte',v:'12 / 2026'},
+      {l:'Conseiller',v:GEST},
+      {l:'Email conseiller',v:EGEST},
+    ].map(function(r){return '<div style="display:flex;align-items:center;padding:13px 18px;border-bottom:1px solid #f5f5f5;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:10px;color:#aaa;font-weight:600">'+r.l+'</div><div style="font-size:13px;font-weight:700;color:'+(r.col||'#1a1a1a')+';margin-top:2px;word-break:break-word">'+r.v+'</div></div></div>';}).join('')+
+  '</div>';
+  document.body.appendChild(d);
+  document.getElementById('cp').addEventListener('click',function(){d.remove();});
+  d.addEventListener('click',function(e){if(e.target===d)d.remove();});
+}
+
+function closeSide(){
+  var d=document.getElementById('sov'),p=document.getElementById('sp');
+  if(!d||!p)return;
+  p.style.transform='translateX(-100%)';
+  setTimeout(function(){d.remove();},280);
+}
+
+function showSide(){
+  var ini=NOM.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  var d=document.createElement('div');
+  d.id='sov';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:stretch';
+  d.innerHTML='<div id="sp" style="width:84%;max-width:310px;background:#fff;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform 0.28s cubic-bezier(.4,0,.2,1);overflow-y:auto">'+
+    '<div style="background:linear-gradient(135deg,#006B42,#00915A);padding:32px 20px 20px;display:flex;flex-direction:column;gap:10px">'+
+      '<div style="display:flex;align-items:center;gap:12px">'+
+        '<div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0">'+ini+'</div>'+
+        '<div style="min-width:0"><div style="font-weight:900;font-size:14px;color:#fff;line-height:1.25">'+NOM+'</div><div style="font-size:10px;color:rgba(255,255,255,0.7);margin-top:2px">N\u00b0 client '+VALID_ID+'</div><div style="font-size:10px;color:rgba(255,255,255,0.7)">'+VILLE+'</div></div>'+
+      '</div>'+
+      '<div style="background:rgba(255,255,255,0.15);border-radius:10px;padding:8px 12px;margin-top:4px"><div style="font-size:9px;color:rgba(255,255,255,0.7);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px">Solde disponible</div><div style="font-size:15px;font-weight:900;color:#fff">'+fmt(S.solde)+'</div></div>'+
+    '</div>'+
+    '<div style="padding:8px 0;flex:1">'+
+      '<div style="padding:14px 20px 6px;font-size:10px;font-weight:700;color:#aaa;letter-spacing:1px;text-transform:uppercase">Mon compte</div>'+
+      [{l:'IBAN',v:'BE71 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022',full:IBAN,id:'side-iban'},
+       {l:'BIC / SWIFT',v:BIC,full:null,id:null},
+       {l:'N\u00b0 carte',v:'4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769',full:'4974 1234 5678 6769',id:'side-num'},
+       {l:'Expiration',v:'12 / 2026',full:null,id:null}
+      ].map(function(r){
+        if(r.id){
+          return '<div class="side-rev" data-target="'+r.id+'" data-full="'+r.full+'" data-mask="'+r.v+'" style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f5f5f5;cursor:pointer">'+
+            '<div style="min-width:0"><div style="font-size:10px;color:#aaa;margin-bottom:1px">'+r.l+'</div>'+
+            '<div id="'+r.id+'" style="font-size:12px;font-weight:700;color:#1a1a1a;word-break:break-all">'+r.v+'</div></div>'+
+            '<div style="margin-left:auto;font-size:10px;color:#00915A;font-weight:600;flex-shrink:0">Voir</div>'+
+          '</div>';
+        }
+        return '<div style="display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f5f5f5">'+
+          '<div><div style="font-size:10px;color:#aaa;margin-bottom:1px">'+r.l+'</div>'+
+          '<div style="font-size:12px;font-weight:700;color:#1a1a1a">'+r.v+'</div></div>'+
+        '</div>';
+      }).join('')+
+      '<div style="padding:14px 20px 6px;font-size:10px;font-weight:700;color:#aaa;letter-spacing:1px;text-transform:uppercase">Navigation</div>'+
+      [{l:'Mes documents',a:'docs'},{l:'Virements',a:'vir'},{l:'Assurances & services',a:'assur'},{l:'Mes cartes',a:'cartes'},{l:'Mon profil',a:'profil'}]
+      .map(function(m){return '<div class="side-nav" data-act="'+m.a+'" style="padding:13px 20px;border-bottom:1px solid #f5f5f5;font-size:13px;color:#333;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center">'+m.l+chevr()+'</div>';}).join('')+
+      '<div class="side-nav" data-act="gest" style="padding:13px 20px;border-bottom:1px solid #f5f5f5;font-size:13px;color:#333;font-weight:600;cursor:pointer">Contacter '+GEST+'</div>'+
+    '</div>'+
+    '<div style="padding:14px 20px 20px"><button id="side-out" style="width:100%;background:#fff;color:#00915A;border:1.5px solid #00915A;border-radius:12px;padding:13px 0;font-weight:700;font-size:13px">Se d\u00e9connecter</button></div>'+
+  '</div>';
+  document.body.appendChild(d);
+  requestAnimationFrame(function(){var p=document.getElementById('sp');if(p)p.style.transform='translateX(0)';});
+  d.addEventListener('click',function(e){if(e.target===d)closeSide();});
+  d.querySelectorAll('.side-rev').forEach(function(el){
+    el.addEventListener('click',function(){
+      var t=document.getElementById(el.dataset.target);
+      if(!t)return;
+      t.textContent=t.textContent.indexOf('\u2022')!==-1?el.dataset.full:el.dataset.mask;
+    });
+  });
+  d.querySelectorAll('.side-nav').forEach(function(el){
+    el.addEventListener('click',function(){
+      var a=el.dataset.act;
+      closeSide();
+      if(a==='docs'){tab='documents';}
+      else if(a==='vir'){tab='virements';vtab='virement';}
+      else if(a==='assur'){tab='assurances';}
+      else if(a==='cartes'){tab='comptes';}
+      else if(a==='profil'){setTimeout(showProfil,290);return;}
+      else if(a==='gest'){setTimeout(function(){showProfil();},290);return;}
+      setTimeout(render,290);
+    });
+  });
+  document.getElementById('side-out').addEventListener('click',logout);
+}
+
+function logout(){
+  page='login';lid='';lcode='';loginErr='';loginLoad=false;
+  virBenef='';virIban='';virBic='';virEmail='';virMontant='';virMotif='';virSel=-1;
+  render();window.scrollTo(0,0);
+}
+
+function doLogin(){
+  var a=(document.getElementById('ii')||{}).value||'';
+  var b=(document.getElementById('icx')||{}).value||'';
+  lid=a;lcode=b;
+  if(!a.trim()){loginErr='Saisissez votre num\u00e9ro client (ex. '+VALID_ID+')';render();return;}
+  if(a.trim()!==VALID_ID){loginErr='Num\u00e9ro client incorrect. Exemple valide : '+VALID_ID;render();return;}
+  if(!b.trim()){loginErr='Saisissez votre code de s\u00e9curit\u00e9 (ex. '+VALID_CODE+')';render();return;}
+  if(b.trim()!==VALID_CODE){loginErr='Code de s\u00e9curit\u00e9 incorrect. Le code valide est : '+VALID_CODE;render();return;}
+  loginErr='';loginLoad=true;render();
+  setTimeout(function(){
+    loginLoad=false;page='app';tab='accueil';
+    render();window.scrollTo(0,0);
+    if(mailQ().length)setTimeout(processMailQueue,1500);
+  },850);
+}
+
+function submitVir(){
+  var b=(document.getElementById('vb')||{}).value||'';
+  var i=(document.getElementById('vi')||{}).value||'';
+  var c=(document.getElementById('vc')||{}).value||'';
+  var em=(document.getElementById('vem')||{}).value||'';
+  var m=(document.getElementById('vm')||{}).value||'';
+  var mt=parseFloat(((document.getElementById('vmt')||{}).value||'').replace(',','.'));
+  virBenef=b;virIban=i;virBic=c;virEmail=em;virMotif=m;virMontant=isNaN(mt)?'':String(mt);
+  var msg=document.getElementById('vmsg');
+  var err='';
+  if(!b.trim())err='Renseignez le nom du b\u00e9n\u00e9ficiaire.';
+  else if(!i.trim())err='Renseignez l\u2019IBAN.';
+  else if(!em.trim())err='Renseignez l\u2019adresse email (Gmail) du b\u00e9n\u00e9ficiaire.';
+  else if(!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(em.trim()))err='Adresse email invalide (ex. nom.prenom@gmail.com).';
+  else if(isNaN(mt)||mt<=0)err='Saisissez un montant valide.';
+  else if(mt>S.solde)err='Solde insuffisant. Disponible : '+fmt(S.solde)+'.';
+  if(err){
+    if(msg){msg.textContent=err;msg.style.display='block';}
+    return;
+  }
+  if(msg)msg.style.display='none';
+
+  var dd=new Date();
+  var now=Date.now();
+  S.ops.unshift({
+    id:'n'+now,
+    ic:'VIR',
+    label:'Virement sortant',
+    sub:b+(m?(' \u00b7 '+m):''),
+    amt:-mt,
+    plus:false,
+    d:dd.toLocaleDateString('fr-FR'),
+    st:'en_cours',
+    due:now+DELAI,
+    fin:Math.random()<0.5?'bloque':'annule'
+  });
+  S.solde=Math.round((S.solde-mt)*100)/100;
+  saveSt();
+
+  enqueueMail({benef:b,email:em.trim(),montant:mt,motif:m});
+
+  notifs.unshift({montant:fmt(mt),benef:b,email:em.trim(),motif:m||'Non pr\u00e9cis\u00e9',date:dd.toLocaleDateString('fr-FR'),heure:dd.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});
+  showVirOk(b,mt,em.trim());
+}
+
+function showVirOk(benef,montant,email){
+  var conf=ejConfigured();
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px';
+  d.innerHTML='<div style="background:#fff;width:100%;max-width:320px;border-radius:20px;padding:26px;text-align:center;border-top:5px solid #00915A;box-shadow:0 20px 50px rgba(0,0,0,.3)">'+
+    '<div style="width:58px;height:58px;border-radius:50%;background:#E8F5EF;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">'+svgChk()+'</div>'+
+    '<div style="font-weight:900;font-size:16px;color:#1a1a1a;margin-bottom:8px">Virement enregistr\u00e9</div>'+
+    '<div style="font-size:13px;color:#666;line-height:1.7;margin-bottom:14px">Votre virement de <b>'+fmt(montant)+'</b> au b\u00e9n\u00e9ficiaire <b>'+benef+'</b> est en cours de traitement.</div>'+
+    '<div style="background:#FDF1E3;border:1px solid #F2DCC0;border-radius:10px;padding:9px 12px;font-size:11px;color:#8A5A15;line-height:1.6;text-align:left;margin-bottom:10px">Nouveau solde : <b>'+fmt(S.solde)+'</b><br>Statut : <b>en cours</b> \u2014 r\u00e9sultat sous 48 h.</div>'+
+    '<div style="background:#E8F5EF;border:1px solid #9AD5BC;border-radius:10px;padding:9px 12px;font-size:11px;color:#006B42;line-height:1.55;text-align:left;margin-bottom:18px;display:flex;gap:8px;align-items:flex-start"><span style="flex-shrink:0;margin-top:1px">'+svgGm()+'</span><span>'+(conf?'Un email de confirmation est envoy\u00e9 en arri\u00e8re-plan \u00e0 <b>'+email+'</b>.':'Email non envoy\u00e9 : configurez EmailJS dans le menu.')+'</span></div>'+
+    '<button id="bp-close" style="width:100%;background:#00915A;color:#fff;border:none;border-radius:12px;padding:13px 0;font-weight:700;font-size:14px">Fermer</button>'+
+  '</div>';
+  document.body.appendChild(d);
+  var close=function(){
+    d.remove();
+    virBenef='';virIban='';virBic='';virEmail='';virMontant='';virMotif='';virSel=-1;
+    render();
+  };
+  document.getElementById('bp-close').addEventListener('click',close);
+  d.addEventListener('click',function(e){if(e.target===d)close();});
+}
+
+function bindEv(){
+  var e;
+  if(page==='landing'){
+    document.querySelectorAll('[data-go]').forEach(function(el){el.addEventListener('click',goLogin);});
+    return;
+  }
+  if(page==='login'){
+    e=document.getElementById('btnback');if(e)e.onclick=goSite;
+    e=document.getElementById('ouvrir');if(e)e.onclick=goSite;
+    e=document.getElementById('eye');if(e)e.onclick=function(){showCode=!showCode;render();};
+    e=document.getElementById('btnlog');if(e)e.onclick=doLogin;
+    e=document.getElementById('btnface');if(e)e.onclick=doLogin;
+    e=document.getElementById('forgot');if(e)e.onclick=function(){alert('Contactez votre conseiller : '+EGEST);};
+    var ii=document.getElementById('ii'),cc=document.getElementById('icx');
+    if(ii)ii.oninput=function(){lid=this.value;};
+    if(cc)cc.oninput=function(){lcode=this.value;};
+    [ii,cc].forEach(function(x){if(x)x.addEventListener('keydown',function(ev){if(ev.key==='Enter')doLogin();});});
+    return;
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(el){
+    el.addEventListener('click',function(){tab=el.dataset.tab;if(tab==='virements')vtab='virement';render();window.scrollTo(0,0);});
+  });
+  document.querySelectorAll('[data-subtab]').forEach(function(el){
+    el.addEventListener('click',function(){vtab=el.dataset.subtab;render();});
+  });
+  document.querySelectorAll('[data-benef]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var b=benefs[parseInt(el.dataset.benef)];
+      virSel=parseInt(el.dataset.benef);virBenef=b.n;virIban=b.iban;virBic=BIC;virEmail=b.email;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-bi]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var b=benefs[parseInt(el.dataset.bi)];
+      virSel=parseInt(el.dataset.bi);virBenef=b.n;virIban=b.iban;virBic=BIC;virEmail=b.email;
+      tab='virements';vtab='virement';render();
+    });
+  });
+  document.querySelectorAll('[data-assur]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var i=parseInt(el.dataset.assur);
+      assurOpen=assurOpen===i?-1:i;render();
+    });
+  });
+  document.querySelectorAll('[data-di]').forEach(function(el){
+    el.addEventListener('click',function(){showDocDetail(parseInt(el.dataset.di));});
+  });
+  document.querySelectorAll('.gm-btn').forEach(function(el){
+    el.addEventListener('click',function(){
+      var box=el.parentElement.parentElement.querySelector('.gm-box');
+      if(box)box.style.display=box.style.display==='block'?'none':'block';
+    });
+  });
+  e=document.getElementById('btnburg');if(e)e.onclick=showSide;
+  e=document.getElementById('btnnotif');if(e)e.onclick=showNotif;
+  e=document.getElementById('btnprofil');if(e)e.onclick=showProfil;
+  e=document.getElementById('btnlog2');if(e)e.onclick=logout;
+  e=document.getElementById('mailcfg');if(e)e.onclick=showMailCfg;
+  e=document.getElementById('sim48');if(e)e.onclick=simuler48;
+  e=document.getElementById('vsub');if(e)e.onclick=submitVir;
+  e=document.getElementById('vcancel');if(e)e.onclick=function(){
+    virBenef='';virIban='';virBic='';virEmail='';virMontant='';virMotif='';virSel=-1;render();
+  };
+  e=document.getElementById('num-det');if(e)e.onclick=function(){
+    e.textContent=e.textContent.indexOf('1234')!==-1?'4974 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 6769':'4974 1234 5678 6769';
+  };
+  e=document.getElementById('iban-val');if(e)e.onclick=function(){
+    e.textContent=e.textContent.indexOf('BE71 ')!==-1?IBAN:'BE71 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022';
+  };
+}
+
+render();
+if(ejConfigured()&&mailQ().length)setTimeout(processMailQueue,1200);
+setInterval(function(){
+  if(checkOps()&&page==='app'){
+    var wasHisto=(tab==='virements'&&vtab==='historique');
+    render();
+    if(wasHisto)toast('Un virement est pass\u00e9 en statut final','');
+  }
+},30000);
+</script>
+</body>
+</html>
